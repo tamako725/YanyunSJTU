@@ -1,0 +1,60 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 21bcf03b686a73b41b532f6b5b2c3664, type: 3}
+  m_Name: DefaultSkillConfig
+  m_EditorClassIdentifier: 
+  playerLightCombo:
+  - skillId: Player_Light_01
+    displayName: "\u71D5\u4E91\u521D\u5F0F\xB7\u659C\u63A0"
+    windupSeconds: 0.06
+    activeHitSeconds: 0.14
+    recoverySeconds: 0.16
+    damage: 25
+    postureDamage: 20
+    range: 3.3
+    minForwardDot: 0.15
+    knockbackForce: 3.2
+    hitStopSeconds: 0.045
+    cameraShakeAmplitude: 0.12
+    cameraShakeDuration: 0.1
+    swingSfxPath: Audio/sfx_sword_swing
+  - skillId: Player_Light_02
+    displayName: "\u71D5\u4E91\u4E8C\u5F0F\xB7\u56DE\u98CE"
+    windupSeconds: 0.05
+    activeHitSeconds: 0.15
+    recoverySeconds: 0.18
+    damage: 30
+    postureDamage: 26
+    range: 3.5
+    minForwardDot: 0.1
+    knockbackForce: 4
+    hitStopSeconds: 0.055
+    cameraShakeAmplitude: 0.16
+    cameraShakeDuration: 0.12
+    swingSfxPath: Audio/sfx_sword_swing
+  - skillId: Player_Light_03
+    displayName: "\u71D5\u4E91\u4E09\u5F0F\xB7\u7834\u6D6A\u65A9"
+    windupSeconds: 0.08
+    activeHitSeconds: 0.18
+    recoverySeconds: 0.24
+    damage: 42
+    postureDamage: 40
+    range: 3.9
+    minForwardDot: 0
+    knockbackForce: 6
+    hitStopSeconds: 0.085
+    cameraShakeAmplitude: 0.26
+    cameraShakeDuration: 0.16
+    swingSfxPath: Audio/sfx_sword_swing
+  parryHitStopSeconds: 0.095
+  parryShakeAmplitude: 0.3
+  parryShakeDuration: 0.18

@@ -1,0 +1,68 @@
+﻿{
+  "quests": [
+    {
+      "id": "Q_Main_01",
+      "category": "Main",
+      "title": "序幕：雾锁南洋",
+      "objective": "前往思源门中轴线点亮【界碑·饮水思源】",
+      "requiredItem": "",
+      "rewardNote": "解锁存档点与主线指引"
+    },
+    {
+      "id": "Q_Main_02A",
+      "category": "Main",
+      "title": "第一幕：湖心旧事",
+      "objective": "跨越思源湖登岛取得《残卷一·湖畔手札》与《早八玉简》",
+      "requiredItem": "Scroll_01_Lake",
+      "rewardNote": "揭开师徒湖畔争执旧事"
+    },
+    {
+      "id": "Q_Main_02B",
+      "category": "Main",
+      "title": "第二幕：飞檐寻真",
+      "objective": "攀登图书馆主馆二层东侧飞檐取得《残卷二·天元反证》",
+      "requiredItem": "Scroll_02_Eaves",
+      "rewardNote": "两卷共鸣，破碎主馆顶楼封印"
+    },
+    {
+      "id": "Q_Main_03",
+      "category": "Main",
+      "title": "第三幕：主馆问道",
+      "objective": "击败主馆天台【数理剑尊·微积散人】化解执念",
+      "requiredItem": "",
+      "rewardNote": "开启思源古钟"
+    },
+    {
+      "id": "Q_Main_04",
+      "category": "Main",
+      "title": "尾声：钟鸣雾散",
+      "objective": "敲响图书馆主馆顶楼【思源古钟】，见证 3s 雾散晴空",
+      "requiredItem": "",
+      "rewardNote": "全区域探索闭环达成"
+    },
+    {
+      "id": "Q_Lore_CourseStele",
+      "category": "Lore",
+      "title": "万事知：选课碑残铭",
+      "objective": "调查思源门东侧碎裂选课碑",
+      "requiredItem": "Rubbing_CourseStele",
+      "rewardNote": "解锁交大选课轶事"
+    },
+    {
+      "id": "Q_Lore_Morning8Puppet",
+      "category": "Lore",
+      "title": "万事知：早八傀儡志",
+      "objective": "使用早八玉简口令使主图巡逻傀儡休眠",
+      "requiredItem": "Jade_Morning8",
+      "rewardNote": "解锁早八木偶秘辛"
+    },
+    {
+      "id": "Q_Encounter_BlackSwan",
+      "category": "Encounter",
+      "title": "奇遇：墨羽霸王",
+      "objective": "拾取桂花糕投喂思源湖黑天鹅使其进入和平态",
+      "requiredItem": "Cake_Osmanthus",
+      "rewardNote": "黑天鹅转为和平阵营"
+    }
+  ]
+}
