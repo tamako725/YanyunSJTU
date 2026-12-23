@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from dataclasses import asdict
 from pathlib import Path
+import subprocess
 from typing import Any, Optional
 
 from fastapi import FastAPI, HTTPException, Query
@@ -13,11 +14,12 @@ from pydantic import BaseModel
 from yanyun_forge.agents.orchestrator import YanyunForgeOrchestrator
 
 
-app = FastAPI(title="YanyunForge Agent Hub", version="1.2.0")
+app = FastAPI(title="YanyunForge Agent Hub", version="1.2.1")
 hub = YanyunForgeOrchestrator()
 
 WEB_DIR = Path(__file__).resolve().parent / "web"
 CHARTS_DIR = hub.cfg.runs_dir / "charts"
+OFFLINE_VIEWS_DIR = Path(hub.cfg.unity_project) / "TempPreview" / "views"
 OFFLINE_UNITY_SNAPSHOT = Path(hub.cfg.unity_project) / "TempPreview" / "blockout_topdown.png"
 
 
@@ -54,12 +56,12 @@ def api_status():
 
 @app.get("/api/unity/viewport")
 def api_unity_viewport(
-    view: str = Query("isometric"),
-    w: int = Query(960, ge=320, le=1920),
-    h: int = Query(540, ge=180, le=1200),
+    view: str = Query("lake"),
+    w: int = Query(1280, ge=320, le=1920),
+    h: int = Query(720, ge=180, le=1200),
 ):
     """Serve live real-time Unity Editor viewport JPEG when Bridge (:17890) is online,
-    or fall back to the real Unity 3D scene snapshot when Editor is closed."""
+    or fall back to the matching real 3D Unity GPU snapshot when Editor is closed."""
     live_bytes = hub.unity.fetch_live_viewport_jpg(view=view, width=w, height=h)
     if live_bytes:
         return Response(
@@ -69,6 +71,19 @@ def api_unity_viewport(
                 "Cache-Control": "no-store, no-cache, must-revalidate",
                 "X-Unity-Live": "1",
                 "X-Unity-View": view,
+            },
+        )
+
+    safe_view = view.lower() if view.lower() in {"lake", "mainlib", "plaza", "isometric", "topdown"} else "lake"
+    view_file = OFFLINE_VIEWS_DIR / f"{safe_view}.jpg"
+    if view_file.exists():
+        return FileResponse(
+            view_file,
+            media_type="image/jpeg",
+            headers={
+                "Cache-Control": "no-store",
+                "X-Unity-Live": "0",
+                "X-Unity-View": safe_view,
             },
         )
 
@@ -84,6 +99,27 @@ def api_unity_viewport(
         )
 
     raise HTTPException(status_code=503, detail="Unity Bridge offline and no cached snapshot found")
+
+
+@app.post("/api/unity/launch-editor")
+def api_unity_launch_editor():
+    """Launch Unity 6 Editor on YanyunSJTU so [InitializeOnLoad] ForgeBridgeServer (:17890) auto-starts."""
+    if hub.unity.is_live_editor_available():
+        return {"ok": True, "already_running": True, "message": "Unity Editor Bridge (:17890) 已在线"}
+    exe = Path(hub.cfg.unity_exe)
+    if not exe.exists():
+        raise HTTPException(status_code=500, detail=f"Unity.exe not found: {exe}")
+    subprocess.Popen(
+        [str(exe), "-projectPath", hub.cfg.unity_project],
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+        creationflags=getattr(subprocess, "DETACHED_PROCESS", 0) | getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0),
+    )
+    return {
+        "ok": True,
+        "already_running": False,
+        "message": "已启动 Unity 6 编辑器，加载完成后 Bridge (:17890) 将自动上线并切换为实时 3D 渲染流。",
+    }
 
 
 @app.get("/api/memory")

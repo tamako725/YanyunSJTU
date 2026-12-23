@@ -281,30 +281,32 @@
             <span class="muted" id="vp-latency">-</span>
           </h2>
           <div class="row" style="margin-bottom:10px;">
-            <button class="chip active" data-view="isometric" onclick="setUnityView('isometric', this)">鸟瞰全景</button>
-            <button class="chip" data-view="topdown" onclick="setUnityView('topdown', this)">正交俯视</button>
-            <button class="chip" data-view="lake" onclick="setUnityView('lake', this)">思源湖 & 包图</button>
+            <button class="chip active" data-view="lake" onclick="setUnityView('lake', this)">思源湖 & 包图</button>
             <button class="chip" data-view="mainlib" onclick="setUnityView('mainlib', this)">图书馆主馆</button>
+            <button class="chip" data-view="plaza" onclick="setUnityView('plaza', this)">思源门街景</button>
+            <button class="chip" data-view="isometric" onclick="setUnityView('isometric', this)">3D 鸟瞰全景</button>
+            <button class="chip" data-view="topdown" onclick="setUnityView('topdown', this)">正交俯视</button>
             <button class="chip" data-view="sceneview" onclick="setUnityView('sceneview', this)">跟随 SceneView</button>
           </div>
           <div class="viewport-box">
             <img id="unity-vp-img" alt="Unity 3D Scene Viewport" />
             <div class="viewport-hud">
               <span id="vp-mode-badge" class="hud-badge offline">检测 Unity Bridge 中...</span>
-              <span id="vp-view-badge" class="hud-badge">视角：isometric</span>
+              <span id="vp-view-badge" class="hud-badge">视角：lake</span>
             </div>
           </div>
           <div class="row" style="margin-top:10px; justify-content:space-between;">
             <label style="margin:0; display:inline-flex; align-items:center; gap:6px; color:var(--text); cursor:pointer;">
               <input id="vp-auto-refresh" type="checkbox" onchange="toggleAutoViewport()" />
-              实时流自动刷新（1.5s / 帧，Unity Bridge 在线时生效）
+              实时流自动刷新（1.5s / 帧，Unity 在线时生效）
             </label>
             <div class="row">
+              <button id="btn-launch-unity" class="btn" style="padding:6px 12px;" onclick="launchUnityEditor()">一键启动 Unity 6 实时引擎</button>
               <button class="btn btn-sec" style="padding:6px 12px;" onclick="refreshViewport()">立即抓帧</button>
             </div>
           </div>
           <p class="muted" style="margin:8px 0 0;">
-            说明：已移除静态 2D 示意图。Unity Editor 启动 <code>YanyunTools → Forge → Start Bridge Server (17890)</code> 后，此处直接实时渲染 Unity 3D 相机画面；Unity 关闭时展示真实 1920×1200 场景离线渲染图。
+            说明：Unity 6 打开后 Bridge (:17890) 会<b>自动启动</b>，页面无缝切换为实时 3D 渲染流（包括实时跟随 Unity SceneView 拖拽视角）；未启动 Unity 时可切换 5 个真实 GPU 3D 实景视角。
           </p>
         </div>
       </div>
@@ -481,8 +483,9 @@ const PRESETS = [
   }
 ];
 
-let currentView = "isometric";
+let currentView = "lake";
 let vpTimer = null;
+let unityBootPoll = null;
 
 function toast(msg) {
   const el = document.getElementById("toast");
@@ -542,9 +545,10 @@ async function refreshViewport() {
   const img = document.getElementById("unity-vp-img");
   const modeBadge = document.getElementById("vp-mode-badge");
   const latEl = document.getElementById("vp-latency");
+  const launchBtn = document.getElementById("btn-launch-unity");
   const t0 = performance.now();
   try {
-    const res = await fetch(`/api/unity/viewport?view=${encodeURIComponent(currentView)}&w=960&h=600&t=${Date.now()}`);
+    const res = await fetch(`/api/unity/viewport?view=${encodeURIComponent(currentView)}&w=1280&h=720&t=${Date.now()}`);
     if (!res.ok) throw new Error("HTTP " + res.status);
     const isLive = res.headers.get("X-Unity-Live") === "1";
     const blob = await res.blob();
@@ -555,17 +559,46 @@ async function refreshViewport() {
     const ms = Math.round(performance.now() - t0);
     if (isLive) {
       modeBadge.className = "hud-badge live";
-      modeBadge.textContent = "LIVE · Unity 6 实时渲染画面";
-      latEl.textContent = `延迟 ${ms}ms`;
+      modeBadge.textContent = "LIVE · Unity 6 实时 3D 渲染画面";
+      latEl.textContent = `实时延迟 ${ms}ms`;
+      if (launchBtn) launchBtn.style.display = "none";
+      if (unityBootPoll) { clearInterval(unityBootPoll); unityBootPoll = null; }
     } else {
       modeBadge.className = "hud-badge offline";
-      modeBadge.textContent = "离线实景快照（启动 Unity Bridge :17890 后自动切换实时流）";
-      latEl.textContent = "离线快照";
+      modeBadge.textContent = "3D 实景快照（Unity 未运行，点下方按钮启动实时引擎）";
+      latEl.textContent = "离线 3D 快照";
+      if (launchBtn) launchBtn.style.display = "inline-block";
     }
   } catch (e) {
     modeBadge.className = "hud-badge offline";
     modeBadge.textContent = "未获取到 Unity 画面";
     latEl.textContent = e.message;
+  }
+}
+
+async function launchUnityEditor() {
+  const btn = document.getElementById("btn-launch-unity");
+  btn.disabled = true;
+  btn.textContent = "正在启动 Unity 6...";
+  try {
+    const res = await api("/api/unity/launch-editor", { method: "POST" });
+    toast(res.message || "正在启动 Unity 6，请稍候...");
+    if (unityBootPoll) clearInterval(unityBootPoll);
+    unityBootPoll = setInterval(async () => {
+      try {
+        const st = await api("/api/status");
+        if (st.unity_bridge_live) {
+          clearInterval(unityBootPoll);
+          unityBootPoll = null;
+          toast("Unity 6 Bridge (:17890) 已自动上线，切换为实时 3D 画面！");
+          refreshAll();
+        }
+      } catch {}
+    }, 3000);
+  } catch (e) {
+    toast("启动失败: " + e.message);
+    btn.disabled = false;
+    btn.textContent = "一键启动 Unity 6 实时引擎";
   }
 }
 

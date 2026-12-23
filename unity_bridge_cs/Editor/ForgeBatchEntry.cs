@@ -95,6 +95,26 @@ namespace YanyunSJTU.Editor.Forge
             Debug.Log("[ForgeBatchEntry] FaultSelfHealCycle completed.");
         }
 
+        /// <summary>
+        /// Renders all 5 real 3D camera views (lake, mainlib, plaza, isometric, topdown)
+        /// into TempPreview/views/ using Unity's GPU pipeline (run without -nographics).
+        /// </summary>
+        public static void CaptureAllViewsFromArgs()
+        {
+            EditorSceneManager.OpenScene(MainScenePath, OpenSceneMode.Single);
+            string projectRoot = Path.GetFullPath(Path.Combine(Application.dataPath, ".."));
+            string viewsDir = Path.Combine(projectRoot, "TempPreview", "views");
+            Directory.CreateDirectory(viewsDir);
+
+            string[] views = { "lake", "mainlib", "plaza", "isometric", "topdown" };
+            foreach (string v in views)
+            {
+                byte[] jpg = ForgeBridgeServer.RenderViewportJpeg(v, 1280, 720);
+                File.WriteAllBytes(Path.Combine(viewsDir, v + ".jpg"), jpg);
+                Debug.Log("[ForgeBatchEntry] Captured 3D view: " + v + " (" + jpg.Length + " bytes)");
+            }
+        }
+
         private static string GetArg(string name)
         {
             string[] args = Environment.GetCommandLineArgs();

@@ -11,10 +11,11 @@ using YanyunSJTU.Runtime;
 namespace YanyunSJTU.Editor.Forge
 {
     /// <summary>
-    /// Local HTTP JSON-RPC + Live Viewport Bridge inside Unity Editor (http://127.0.0.1:17890/).
-    /// Safely marshals external Python Agent & Web Workbench requests onto Unity's main thread
-    /// inside Undo-protected transactions.
+    /// Local HTTP JSON-RPC + Live 3D Viewport Bridge inside Unity Editor (http://127.0.0.1:17890/).
+    /// Automatically starts when Unity Editor opens (non-batchmode) so the Web Workbench
+    /// receives real-time 3D scene frames with zero manual setup.
     /// </summary>
+    [InitializeOnLoad]
     public static class ForgeBridgeServer
     {
         public const int DefaultPort = 17890;
@@ -34,6 +35,17 @@ namespace YanyunSJTU.Editor.Forge
         private static Thread listenerThread;
         private static volatile bool running;
         private static readonly ConcurrentQueue<PendingRequest> Queue = new ConcurrentQueue<PendingRequest>();
+
+        static ForgeBridgeServer()
+        {
+            if (!Application.isBatchMode)
+            {
+                EditorApplication.delayCall += () =>
+                {
+                    if (!running) StartServer();
+                };
+            }
+        }
 
         public static bool IsRunning => running;
 
@@ -162,9 +174,9 @@ namespace YanyunSJTU.Editor.Forge
             string path = req.Path;
             if (path.Equals("/viewport.jpg", StringComparison.OrdinalIgnoreCase))
             {
-                string view = GetQueryParam(req.Query, "view", "isometric");
-                int w = ClampInt(GetQueryParam(req.Query, "w", "960"), 320, 1920, 960);
-                int h = ClampInt(GetQueryParam(req.Query, "h", "540"), 180, 1200, 540);
+                string view = GetQueryParam(req.Query, "view", "lake");
+                int w = ClampInt(GetQueryParam(req.Query, "w", "1280"), 320, 1920, 1280);
+                int h = ClampInt(GetQueryParam(req.Query, "h", "720"), 180, 1200, 720);
                 byte[] jpg = RenderViewportJpeg(view, w, h);
                 req.ContentType = "image/jpeg";
                 req.ResponseBytes = jpg;
@@ -205,17 +217,17 @@ namespace YanyunSJTU.Editor.Forge
             req.ResponseBytes = Encoding.UTF8.GetBytes(json);
         }
 
-        private static byte[] RenderViewportJpeg(string view, int width, int height)
+        public static byte[] RenderViewportJpeg(string view, int width, int height)
         {
             GameObject camGo = new GameObject("__ForgeLiveViewportCam");
             camGo.hideFlags = HideFlags.HideAndDontSave;
             Camera cam = camGo.AddComponent<Camera>();
             cam.aspect = (float)width / height;
-            cam.nearClipPlane = 0.5f;
+            cam.nearClipPlane = 0.4f;
             cam.farClipPlane = 1200f;
             cam.clearFlags = CameraClearFlags.Skybox;
 
-            string mode = (view ?? "isometric").ToLowerInvariant();
+            string mode = (view ?? "lake").ToLowerInvariant();
             if (mode == "sceneview" && SceneView.lastActiveSceneView != null && SceneView.lastActiveSceneView.camera != null)
             {
                 Camera svCam = SceneView.lastActiveSceneView.camera;
@@ -236,29 +248,38 @@ namespace YanyunSJTU.Editor.Forge
             }
             else if (mode == "lake")
             {
-                // Siyuan Lake (-114, 0, 69) & Bao Library (-114, 3.2, 93) in MapScale 1.8x
+                // Close-up 3D waterfront view: Siyuan Lake (-114, 0, 69) looking north toward Bao Library (-114, 3.2, 93)
                 cam.orthographic = false;
-                cam.fieldOfView = 52f;
-                Vector3 lakeCenter = new Vector3(-114f * CampusMapScale, 6f, 78f * CampusMapScale);
-                cam.transform.position = lakeCenter + new Vector3(-55f, 48f, -72f);
-                cam.transform.LookAt(lakeCenter);
+                cam.fieldOfView = 50f;
+                Vector3 focus = new Vector3(-114f * CampusMapScale, 8f, 82f * CampusMapScale);
+                cam.transform.position = new Vector3(-114f * CampusMapScale - 26f, 20f, 52f * CampusMapScale);
+                cam.transform.LookAt(focus);
             }
             else if (mode == "mainlib")
             {
-                // Main Library (4, 6, 122) & East Lower Hall (2, 2, 92)
+                // Close-up 3D view of Main Library (4, 6, 122) & East Lower Hall (2, 2, 92)
                 cam.orthographic = false;
-                cam.fieldOfView = 52f;
-                Vector3 target = new Vector3(4f * CampusMapScale, 12f, 112f * CampusMapScale);
-                cam.transform.position = target + new Vector3(-65f, 52f, -78f);
-                cam.transform.LookAt(target);
+                cam.fieldOfView = 50f;
+                Vector3 focus = new Vector3(4f * CampusMapScale, 14f, 118f * CampusMapScale);
+                cam.transform.position = new Vector3(4f * CampusMapScale - 38f, 24f, 86f * CampusMapScale);
+                cam.transform.LookAt(focus);
+            }
+            else if (mode == "plaza")
+            {
+                // Street-level 3D perspective near Siyuan Gate & West Campus avenue
+                cam.orthographic = false;
+                cam.fieldOfView = 56f;
+                Vector3 focus = new Vector3(-114f * CampusMapScale, 7f, 65f * CampusMapScale);
+                cam.transform.position = new Vector3(-116f * CampusMapScale + 12f, 9f, 34f * CampusMapScale);
+                cam.transform.LookAt(focus);
             }
             else
             {
-                // Default isometric overview of Minhang Campus
+                // Isometric 3D aerial view spanning West & East Minhang Campus
                 cam.orthographic = false;
-                cam.fieldOfView = 48f;
-                Vector3 center = new Vector3(-25f * CampusMapScale, 8f, 102f * CampusMapScale);
-                cam.transform.position = center + new Vector3(-140f, 145f, -185f);
+                cam.fieldOfView = 46f;
+                Vector3 center = new Vector3(-45f * CampusMapScale, 10f, 96f * CampusMapScale);
+                cam.transform.position = center + new Vector3(-95f, 82f, -135f);
                 cam.transform.LookAt(center);
             }
 
@@ -272,7 +293,7 @@ namespace YanyunSJTU.Editor.Forge
                 RenderTexture.active = rt;
                 tex.ReadPixels(new Rect(0, 0, width, height), 0, 0);
                 tex.Apply();
-                return tex.EncodeToJPG(82);
+                return tex.EncodeToJPG(88);
             }
             finally
             {
