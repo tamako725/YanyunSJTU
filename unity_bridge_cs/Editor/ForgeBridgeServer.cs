@@ -11,19 +11,22 @@ using YanyunSJTU.Runtime;
 namespace YanyunSJTU.Editor.Forge
 {
     /// <summary>
-    /// Local HTTP JSON-RPC Bridge inside Unity Editor (http://127.0.0.1:17890/).
-    /// Safely marshals external Python Agent requests onto Unity's main thread
+    /// Local HTTP JSON-RPC + Live Viewport Bridge inside Unity Editor (http://127.0.0.1:17890/).
+    /// Safely marshals external Python Agent & Web Workbench requests onto Unity's main thread
     /// inside Undo-protected transactions.
     /// </summary>
     public static class ForgeBridgeServer
     {
         public const int DefaultPort = 17890;
+        private const float CampusMapScale = 1.8f;
 
         private sealed class PendingRequest
         {
             public string Path;
+            public string Query;
             public string Body;
-            public string ResponseJson;
+            public string ContentType = "application/json; charset=utf-8";
+            public byte[] ResponseBytes;
             public readonly ManualResetEventSlim Done = new ManualResetEventSlim(false);
         }
 
@@ -94,15 +97,27 @@ namespace YanyunSJTU.Editor.Forge
                 PendingRequest req = new PendingRequest
                 {
                     Path = ctx.Request.Url.AbsolutePath,
+                    Query = ctx.Request.Url.Query ?? string.Empty,
                     Body = body
                 };
                 Queue.Enqueue(req);
 
                 bool signaled = req.Done.Wait(TimeSpan.FromSeconds(25));
-                string resp = signaled ? req.ResponseJson : "{\"ok\":false,\"error\":\"Unity main thread timeout\"}";
+                byte[] bytes;
+                string contentType;
+                if (signaled && req.ResponseBytes != null)
+                {
+                    bytes = req.ResponseBytes;
+                    contentType = req.ContentType;
+                }
+                else
+                {
+                    bytes = Encoding.UTF8.GetBytes("{\"ok\":false,\"error\":\"Unity main thread timeout\"}");
+                    contentType = "application/json; charset=utf-8";
+                }
 
-                byte[] bytes = Encoding.UTF8.GetBytes(resp);
-                ctx.Response.ContentType = "application/json; charset=utf-8";
+                ctx.Response.ContentType = contentType;
+                ctx.Response.Headers["Cache-Control"] = "no-store, no-cache, must-revalidate";
                 ctx.Response.ContentLength64 = bytes.Length;
                 try
                 {
@@ -121,11 +136,12 @@ namespace YanyunSJTU.Editor.Forge
                 processed++;
                 try
                 {
-                    req.ResponseJson = DispatchOnMainThread(req.Path, req.Body);
+                    DispatchOnMainThread(req);
                 }
                 catch (Exception ex)
                 {
-                    req.ResponseJson = "{\"ok\":false,\"error\":\"" + ForgeToolRegistry.Escape(ex.Message) + "\"}";
+                    req.ContentType = "application/json; charset=utf-8";
+                    req.ResponseBytes = Encoding.UTF8.GetBytes("{\"ok\":false,\"error\":\"" + ForgeToolRegistry.Escape(ex.Message) + "\"}");
                 }
                 finally
                 {
@@ -141,30 +157,155 @@ namespace YanyunSJTU.Editor.Forge
             public string payload;
         }
 
-        private static string DispatchOnMainThread(string path, string body)
+        private static void DispatchOnMainThread(PendingRequest req)
         {
+            string path = req.Path;
+            if (path.Equals("/viewport.jpg", StringComparison.OrdinalIgnoreCase))
+            {
+                string view = GetQueryParam(req.Query, "view", "isometric");
+                int w = ClampInt(GetQueryParam(req.Query, "w", "960"), 320, 1920, 960);
+                int h = ClampInt(GetQueryParam(req.Query, "h", "540"), 180, 1200, 540);
+                byte[] jpg = RenderViewportJpeg(view, w, h);
+                req.ContentType = "image/jpeg";
+                req.ResponseBytes = jpg;
+                return;
+            }
+
+            string json;
             if (path.Equals("/health", StringComparison.OrdinalIgnoreCase))
             {
-                return "{\"ok\":true,\"unityVersion\":\"" + Application.unityVersion + "\",\"isPlaying\":" + (EditorApplication.isPlaying ? "true" : "false") + "}";
+                json = "{\"ok\":true,\"unityVersion\":\"" + Application.unityVersion + "\",\"isPlaying\":" + (EditorApplication.isPlaying ? "true" : "false") + "}";
             }
-            if (path.Equals("/tools/list", StringComparison.OrdinalIgnoreCase))
+            else if (path.Equals("/tools/list", StringComparison.OrdinalIgnoreCase))
             {
-                return ForgeToolRegistry.ExportSchemaJson();
+                json = ForgeToolRegistry.ExportSchemaJson();
             }
-            if (path.Equals("/scene/summary", StringComparison.OrdinalIgnoreCase))
+            else if (path.Equals("/scene/summary", StringComparison.OrdinalIgnoreCase))
             {
-                return ToolSceneSummary();
+                json = ToolSceneSummary();
             }
-            if (path.Equals("/tools/call", StringComparison.OrdinalIgnoreCase))
+            else if (path.Equals("/tools/call", StringComparison.OrdinalIgnoreCase))
             {
-                ToolCallPayload call = JsonUtility.FromJson<ToolCallPayload>(body);
+                ToolCallPayload call = JsonUtility.FromJson<ToolCallPayload>(req.Body);
                 if (call == null || string.IsNullOrEmpty(call.tool))
                 {
-                    return "{\"ok\":false,\"error\":\"Missing tool field\"}";
+                    json = "{\"ok\":false,\"error\":\"Missing tool field\"}";
                 }
-                return ForgeToolRegistry.Invoke(call.tool, call.payload);
+                else
+                {
+                    json = ForgeToolRegistry.Invoke(call.tool, call.payload);
+                }
             }
-            return "{\"ok\":false,\"error\":\"Unknown endpoint: " + ForgeToolRegistry.Escape(path) + "\"}";
+            else
+            {
+                json = "{\"ok\":false,\"error\":\"Unknown endpoint: " + ForgeToolRegistry.Escape(path) + "\"}";
+            }
+
+            req.ContentType = "application/json; charset=utf-8";
+            req.ResponseBytes = Encoding.UTF8.GetBytes(json);
+        }
+
+        private static byte[] RenderViewportJpeg(string view, int width, int height)
+        {
+            GameObject camGo = new GameObject("__ForgeLiveViewportCam");
+            camGo.hideFlags = HideFlags.HideAndDontSave;
+            Camera cam = camGo.AddComponent<Camera>();
+            cam.aspect = (float)width / height;
+            cam.nearClipPlane = 0.5f;
+            cam.farClipPlane = 1200f;
+            cam.clearFlags = CameraClearFlags.Skybox;
+
+            string mode = (view ?? "isometric").ToLowerInvariant();
+            if (mode == "sceneview" && SceneView.lastActiveSceneView != null && SceneView.lastActiveSceneView.camera != null)
+            {
+                Camera svCam = SceneView.lastActiveSceneView.camera;
+                cam.transform.position = svCam.transform.position;
+                cam.transform.rotation = svCam.transform.rotation;
+                cam.orthographic = svCam.orthographic;
+                cam.orthographicSize = svCam.orthographicSize;
+                cam.fieldOfView = svCam.fieldOfView;
+            }
+            else if (mode == "topdown")
+            {
+                cam.orthographic = true;
+                cam.orthographicSize = 104f * CampusMapScale;
+                cam.clearFlags = CameraClearFlags.SolidColor;
+                cam.backgroundColor = new Color(0.84f, 0.88f, 0.87f, 1f);
+                cam.transform.position = new Vector3(-3f * CampusMapScale, 240f, 117f * CampusMapScale);
+                cam.transform.rotation = Quaternion.Euler(90f, 0f, 0f);
+            }
+            else if (mode == "lake")
+            {
+                // Siyuan Lake (-114, 0, 69) & Bao Library (-114, 3.2, 93) in MapScale 1.8x
+                cam.orthographic = false;
+                cam.fieldOfView = 52f;
+                Vector3 lakeCenter = new Vector3(-114f * CampusMapScale, 6f, 78f * CampusMapScale);
+                cam.transform.position = lakeCenter + new Vector3(-55f, 48f, -72f);
+                cam.transform.LookAt(lakeCenter);
+            }
+            else if (mode == "mainlib")
+            {
+                // Main Library (4, 6, 122) & East Lower Hall (2, 2, 92)
+                cam.orthographic = false;
+                cam.fieldOfView = 52f;
+                Vector3 target = new Vector3(4f * CampusMapScale, 12f, 112f * CampusMapScale);
+                cam.transform.position = target + new Vector3(-65f, 52f, -78f);
+                cam.transform.LookAt(target);
+            }
+            else
+            {
+                // Default isometric overview of Minhang Campus
+                cam.orthographic = false;
+                cam.fieldOfView = 48f;
+                Vector3 center = new Vector3(-25f * CampusMapScale, 8f, 102f * CampusMapScale);
+                cam.transform.position = center + new Vector3(-140f, 145f, -185f);
+                cam.transform.LookAt(center);
+            }
+
+            RenderTexture rt = new RenderTexture(width, height, 24, RenderTextureFormat.ARGB32);
+            Texture2D tex = new Texture2D(width, height, TextureFormat.RGB24, false);
+            RenderTexture prev = RenderTexture.active;
+            try
+            {
+                cam.targetTexture = rt;
+                cam.Render();
+                RenderTexture.active = rt;
+                tex.ReadPixels(new Rect(0, 0, width, height), 0, 0);
+                tex.Apply();
+                return tex.EncodeToJPG(82);
+            }
+            finally
+            {
+                RenderTexture.active = prev;
+                cam.targetTexture = null;
+                UnityEngine.Object.DestroyImmediate(rt);
+                UnityEngine.Object.DestroyImmediate(tex);
+                UnityEngine.Object.DestroyImmediate(camGo);
+            }
+        }
+
+        private static string GetQueryParam(string query, string key, string fallback)
+        {
+            if (string.IsNullOrEmpty(query)) return fallback;
+            string trimmed = query.StartsWith("?") ? query.Substring(1) : query;
+            string[] pairs = trimmed.Split('&');
+            foreach (string pair in pairs)
+            {
+                int eq = pair.IndexOf('=');
+                if (eq <= 0) continue;
+                string k = Uri.UnescapeDataString(pair.Substring(0, eq));
+                if (k.Equals(key, StringComparison.OrdinalIgnoreCase))
+                {
+                    return Uri.UnescapeDataString(pair.Substring(eq + 1));
+                }
+            }
+            return fallback;
+        }
+
+        private static int ClampInt(string raw, int min, int max, int fallback)
+        {
+            if (!int.TryParse(raw, out int val)) return fallback;
+            return Mathf.Clamp(val, min, max);
         }
 
         [ForgeTool("scene.summary", "Export active scene object counts, POIs, NPCs, and active fault count.", "scene")]

@@ -26,6 +26,19 @@ class UnityBridgeClient:
         except Exception:
             return False
 
+    def fetch_live_viewport_jpg(self, view: str = "isometric", width: int = 960, height: int = 540) -> Optional[bytes]:
+        try:
+            r = requests.get(
+                f"{self.cfg.unity_bridge_url}/viewport.jpg",
+                params={"view": view, "w": width, "h": height},
+                timeout=6.0,
+            )
+            if r.status_code == 200 and r.headers.get("content-type", "").startswith("image/"):
+                return r.content
+        except Exception:
+            pass
+        return None
+
     def call_tool(
         self,
         tool_name: str,

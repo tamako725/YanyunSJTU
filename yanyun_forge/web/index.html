@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>YanyunForge — 自进化游戏客户端工具中台</title>
+<title>YanyunForge — 游戏客户端 AI 工具中台</title>
 <style>
   :root {
     --bg: #0c1017;
@@ -28,25 +28,16 @@
     min-height: 100vh;
   }
   header {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    padding: 16px 24px;
-    background: rgba(16, 22, 32, 0.92);
-    border-bottom: 1px solid var(--border);
-    position: sticky;
-    top: 0;
-    z-index: 20;
-    backdrop-filter: blur(8px);
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 12px; padding: 14px 24px;
+    background: rgba(16, 22, 32, 0.94); border-bottom: 1px solid var(--border);
+    position: sticky; top: 0; z-index: 20; backdrop-filter: blur(8px);
   }
   .brand { display: flex; align-items: center; gap: 12px; }
   .logo {
     width: 36px; height: 36px; border-radius: 10px;
     background: linear-gradient(135deg, #e5c67a, #8c6a2b);
-    color: #0c1017; font-weight: 800; display: grid; place-items: center;
-    font-size: 18px; letter-spacing: -1px;
+    color: #0c1017; font-weight: 800; display: grid; place-items: center; font-size: 18px;
   }
   .brand h1 { margin: 0; font-size: 18px; color: var(--gold); letter-spacing: 0.4px; }
   .brand small { display: block; color: var(--muted); font-size: 12px; }
@@ -64,105 +55,136 @@
 
   nav.tabs {
     display: flex; gap: 6px; padding: 12px 24px 0;
-    border-bottom: 1px solid var(--border); background: rgba(12, 16, 23, 0.7);
+    border-bottom: 1px solid var(--border); background: rgba(12, 16, 23, 0.72);
     overflow-x: auto;
   }
   .tab-btn {
     border: 1px solid transparent; border-bottom: none;
     background: transparent; color: var(--muted);
-    padding: 10px 16px; border-radius: 8px 8px 0 0;
+    padding: 10px 18px; border-radius: 8px 8px 0 0;
     cursor: pointer; font-size: 14px; font-weight: 600;
     transition: all 0.15s ease; white-space: nowrap;
   }
   .tab-btn:hover { color: var(--text); background: rgba(255,255,255,0.03); }
-  .tab-btn.active {
-    color: var(--gold); background: var(--panel);
-    border-color: var(--border);
-  }
+  .tab-btn.active { color: var(--gold); background: var(--panel); border-color: var(--border); }
 
-  main { max-width: 1320px; margin: 0 auto; padding: 20px 24px 48px; }
+  main { max-width: 1380px; margin: 0 auto; padding: 20px 24px 48px; }
   .tab-pane { display: none; }
   .tab-pane.active { display: block; }
 
-  .grid-2 { display: grid; grid-template-columns: 1.05fr 1fr; gap: 18px; }
+  .grid-2 { display: grid; grid-template-columns: 0.95fr 1.15fr; gap: 18px; }
+  .grid-2-eq { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
   .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
-  @media (max-width: 980px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+  @media (max-width: 1020px) { .grid-2, .grid-2-eq, .grid-3 { grid-template-columns: 1fr; } }
 
   .card {
-    background: var(--panel);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 16px 18px;
-    margin-bottom: 16px;
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 12px; padding: 16px 18px; margin-bottom: 16px;
   }
   .card h2 {
     margin: 0 0 12px; font-size: 15px; color: var(--gold);
-    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
   }
-  .card h3 { margin: 12px 0 8px; font-size: 13px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.6px; }
+  .card h3 { margin: 12px 0 8px; font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.6px; }
 
   label { display: block; font-size: 12px; color: var(--muted); margin: 10px 0 5px; }
   textarea, input[type="text"], input[type="number"], select {
     width: 100%; background: var(--bg); color: var(--text);
     border: 1px solid var(--border); border-radius: 8px;
-    padding: 10px 12px; font-size: 13px; font-family: inherit;
+    padding: 9px 12px; font-size: 13px; font-family: inherit;
   }
-  textarea { min-height: 92px; resize: vertical; line-height: 1.5; }
+  textarea { min-height: 88px; resize: vertical; line-height: 1.5; }
   textarea:focus, input:focus, select:focus { outline: none; border-color: var(--gold-dim); }
 
-  .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
-  .row > * { flex: 1; }
-  .checkbox-row { display: flex; gap: 16px; flex-wrap: wrap; margin: 12px 0; font-size: 13px; color: var(--text); }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .row-stretch > * { flex: 1; }
+  .checkbox-row { display: flex; gap: 16px; flex-wrap: wrap; margin: 12px 0; font-size: 13px; }
   .checkbox-row label { display: inline-flex; align-items: center; gap: 6px; margin: 0; color: var(--text); cursor: pointer; }
 
   button.btn {
     background: linear-gradient(135deg, #e5c67a, #b69142);
     color: #0c1017; border: none; border-radius: 8px;
-    padding: 10px 16px; font-size: 13px; font-weight: 700;
+    padding: 9px 15px; font-size: 13px; font-weight: 700;
     cursor: pointer; transition: opacity 0.15s, transform 0.1s;
   }
   button.btn:hover { opacity: 0.92; }
   button.btn:active { transform: translateY(1px); }
   button.btn:disabled { opacity: 0.45; cursor: not-allowed; }
-  button.btn-sec {
-    background: var(--panel-2); color: var(--text);
-    border: 1px solid var(--border);
-  }
-  button.btn-danger {
-    background: rgba(248, 81, 73, 0.14); color: #ff8b85;
-    border: 1px solid rgba(248, 81, 73, 0.4);
-  }
+  button.btn-sec { background: var(--panel-2); color: var(--text); border: 1px solid var(--border); font-weight: 600; }
+  button.btn-danger { background: rgba(248, 81, 73, 0.14); color: #ff8b85; border: 1px solid rgba(248, 81, 73, 0.4); font-weight: 600; }
+  button.btn-ok { background: rgba(63, 185, 80, 0.16); color: #7ee787; border: 1px solid rgba(63, 185, 80, 0.45); font-weight: 600; }
   button.chip {
     background: var(--panel-2); color: var(--text);
     border: 1px solid var(--border); border-radius: 999px;
     padding: 5px 11px; font-size: 12px; cursor: pointer;
   }
-  button.chip:hover { border-color: var(--gold-dim); color: var(--gold); }
+  button.chip:hover, button.chip.active { border-color: var(--gold); color: var(--gold); background: rgba(229, 198, 122, 0.1); }
 
   .kpi-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 12px; }
   @media (max-width: 720px) { .kpi-row { grid-template-columns: repeat(2, 1fr); } }
-  .kpi {
-    background: var(--bg); border: 1px solid var(--border);
-    border-radius: 10px; padding: 10px 12px;
-  }
+  .kpi { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
   .kpi .k { font-size: 11px; color: var(--muted); }
   .kpi .v { font-size: 20px; font-weight: 700; color: var(--gold); margin-top: 2px; }
 
+  /* Live Unity Viewport */
+  .viewport-box {
+    position: relative; width: 100%; aspect-ratio: 16 / 10;
+    background: #080c12; border: 1px solid var(--border); border-radius: 10px;
+    overflow: hidden; display: grid; place-items: center;
+  }
+  .viewport-box img {
+    width: 100%; height: 100%; object-fit: cover; display: block;
+  }
+  .viewport-hud {
+    position: absolute; top: 10px; left: 10px; right: 10px;
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    pointer-events: none;
+  }
+  .hud-badge {
+    font-size: 11px; padding: 4px 10px; border-radius: 999px;
+    background: rgba(12, 16, 23, 0.82); border: 1px solid var(--border);
+    color: var(--text); backdrop-filter: blur(4px);
+  }
+  .hud-badge.live { border-color: rgba(63, 185, 80, 0.6); color: #7ee787; }
+  .hud-badge.offline { border-color: rgba(210, 153, 34, 0.6); color: #f2cc60; }
+
+  /* Pipeline Stepper */
+  .stepper {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 16px;
+  }
+  @media (max-width: 820px) { .stepper { grid-template-columns: repeat(2, 1fr); } }
+  .step-box {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
+    padding: 12px 14px; display: flex; align-items: center; gap: 10px;
+  }
+  .step-num {
+    width: 26px; height: 26px; border-radius: 50%; flex-shrink: 0;
+    background: rgba(229, 198, 122, 0.14); color: var(--gold); border: 1px solid var(--gold-dim);
+    display: grid; place-items: center; font-weight: 700; font-size: 13px;
+  }
+  .step-box b { display: block; font-size: 13px; }
+  .step-box small { color: var(--muted); font-size: 11px; }
+
+  /* Bug Table */
+  table.bug-table {
+    width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 8px;
+  }
+  table.bug-table th, table.bug-table td {
+    text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border);
+  }
+  table.bug-table th { color: var(--muted); font-weight: 600; background: var(--bg); }
+  table.bug-table tr:hover td { background: rgba(255,255,255,0.02); }
+
+  pre {
+    background: #090d13; border: 1px solid var(--border); border-radius: 8px;
+    padding: 12px; font-size: 12px; overflow: auto; max-height: 260px; margin: 8px 0 0;
+    color: #c9d1d9; line-height: 1.45;
+  }
   canvas {
     width: 100%; height: auto; display: block;
     background: #0a0f16; border: 1px solid var(--border); border-radius: 10px;
   }
-  pre {
-    background: #090d13; border: 1px solid var(--border);
-    border-radius: 8px; padding: 12px; font-size: 12px;
-    overflow: auto; max-height: 300px; margin: 8px 0 0;
-    color: #c9d1d9; line-height: 1.45;
-  }
-  .list { display: flex; flex-direction: column; gap: 8px; max-height: 340px; overflow: auto; }
-  .item {
-    background: var(--bg); border: 1px solid var(--border);
-    border-radius: 8px; padding: 10px 12px; font-size: 13px;
-  }
+  .item { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; font-size: 13px; }
   .item-head { display: flex; justify-content: space-between; gap: 8px; align-items: center; margin-bottom: 4px; }
   .tag {
     font-size: 11px; padding: 2px 7px; border-radius: 999px;
@@ -171,8 +193,6 @@
   .tag.ok { background: rgba(63, 185, 80, 0.15); color: #7ee787; border-color: rgba(63, 185, 80, 0.35); }
   .tag.err { background: rgba(248, 81, 73, 0.15); color: #ff8b85; border-color: rgba(248, 81, 73, 0.35); }
   .muted { color: var(--muted); font-size: 12px; }
-  .bar-bg { height: 8px; background: #1e2736; border-radius: 999px; overflow: hidden; margin-top: 6px; }
-  .bar-fg { height: 100%; background: linear-gradient(90deg, #4c9aff, #e5c67a); }
   .chart-img { width: 100%; border-radius: 10px; border: 1px solid var(--border); background: #fff; }
   .legend { display: flex; gap: 12px; flex-wrap: wrap; font-size: 12px; color: var(--muted); margin-top: 8px; }
   .legend span { display: inline-flex; align-items: center; gap: 5px; }
@@ -191,29 +211,26 @@
   <div class="brand">
     <div class="logo">YF</div>
     <div>
-      <h1>YanyunForge Agent Hub</h1>
-      <small>《燕云交大》自进化游戏客户端工具中台 · OpenLux gpt-6-luna + Unity 6 Bridge</small>
+      <h1>YanyunForge 客户端工具中台</h1>
+      <small>《燕云交大》PCG 关卡生成 · 自动测试与修 Bug 闭环 · Unity 6 实时联调</small>
     </div>
   </div>
   <div class="status-strip">
     <span class="pill"><span id="dot-llm" class="dot"></span>LLM: <b id="st-model">-</b></span>
     <span class="pill"><span id="dot-unity" class="dot"></span>Unity Bridge (:17890): <b id="st-unity">-</b></span>
-    <span class="pill">规则: <b id="st-rules">0</b></span>
-    <span class="pill">技能: <b id="st-skills">0</b></span>
-    <span class="pill">QA覆盖率: <b id="st-cov">0%</b></span>
+    <span class="pill">校验规则: <b id="st-rules">0</b></span>
     <button class="chip" onclick="refreshAll()">刷新状态</button>
   </div>
 </header>
 
 <nav class="tabs">
-  <button class="tab-btn active" onclick="switchTab('pcg', this)">1. 残章 PCG 生成工坊</button>
-  <button class="tab-btn" onclick="switchTab('qa', this)">2. 自进化 QA 与故障自愈</button>
-  <button class="tab-btn" onclick="switchTab('brain', this)">3. 三层自进化大脑</button>
-  <button class="tab-btn" onclick="switchTab('bench', this)">4. 实测曲线与 Unity 联调</button>
+  <button class="tab-btn active" onclick="switchTab('pcg', this)">1. PCG 关卡生成 & 实时 Unity 场景</button>
+  <button class="tab-btn" onclick="switchTab('testfix', this)">2. 自动测试与修 Bug 闭环</button>
+  <button class="tab-btn" onclick="switchTab('bench', this)">3. Unity 联调与工程指标</button>
 </nav>
 
 <main>
-  <!-- TAB 1: PCG STUDIO -->
+  <!-- TAB 1: PCG STUDIO + LIVE UNITY VIEWPORT -->
   <section id="tab-pcg" class="tab-pane active">
     <div class="grid-2">
       <div>
@@ -221,75 +238,162 @@
           <h2>自然语言生成 SJTU 残章</h2>
           <div class="row" style="margin-bottom:8px;">
             <button class="chip" onclick="fillPreset(0)">预设1：思源湖畔古琴残章</button>
-            <button class="chip" onclick="fillPreset(1)">预设2：东区书院夜雾秘闻</button>
+            <button class="chip" onclick="fillPreset(1)">预设2：东区书院夜雨秘闻</button>
             <button class="chip" onclick="fillPreset(2)">预设3：包图藏经阁探秘</button>
           </div>
-          <label>残章需求描述（中文/英文皆可，自动注入 Layer 1 进化规则与 Layer 3 技能）</label>
+          <label>关卡需求描述（自动生成可进入建筑、NPC、残卷 POI 与有向无环任务链）</label>
           <textarea id="pcg-prompt">在交大闵行东区设计一个“文治书院夜雨残章”：包含2栋可进入的书院建筑、2位对话NPC、2个竹简残卷收集点与1个最终Boss触发点，任务链为3步有向无环图，严格避开思源湖水域。</textarea>
-          <div class="row">
+          <div class="row row-stretch">
             <div>
               <label>Chapter ID</label>
               <input id="pcg-chapter-id" type="text" value="ch_web_01" />
             </div>
           </div>
           <div class="checkbox-row">
-            <label><input id="pcg-use-memory" type="checkbox" checked /> 启用自进化记忆 (Layer 1+3)</label>
+            <label><input id="pcg-use-memory" type="checkbox" checked /> 启用历史避坑约束校验</label>
             <label><input id="pcg-apply-unity" type="checkbox" /> 直接生成到 Unity 场景</label>
             <label><input id="pcg-save-scene" type="checkbox" /> 同步保存场景</label>
           </div>
           <div class="row">
             <button id="btn-pcg-run" class="btn" onclick="runPcg()">调用 gpt-6-luna 生成并校验</button>
+            <button class="btn btn-sec" onclick="clearPcgInUnity()">清理 Unity 中生成的残章</button>
           </div>
-          <p class="muted" style="margin:8px 0 0;">提示：若 Unity Editor 已打开并启动 <code>YanyunTools/Forge/Start Bridge Server (17890)</code>，勾选“直接生成到 Unity 场景”可实时在 SceneView 看到新建筑与 NPC；未打开则自动走 headless <code>-batchmode</code>。</p>
         </div>
 
         <div class="card">
-          <h2>本轮生成指标 & 自进化反馈</h2>
+          <h2>生成校验报告</h2>
           <div class="kpi-row">
-            <div class="kpi"><div class="k">结果状态</div><div class="v" id="pcg-k-ok">-</div></div>
-            <div class="kpi"><div class="k">Pass@1</div><div class="v" id="pcg-k-p1">-</div></div>
-            <div class="kpi"><div class="k">尝试次数</div><div class="v" id="pcg-k-att">-</div></div>
+            <div class="kpi"><div class="k">校验结果</div><div class="v" id="pcg-k-ok">-</div></div>
+            <div class="kpi"><div class="k">一次通过</div><div class="v" id="pcg-k-p1">-</div></div>
+            <div class="kpi"><div class="k">重试次数</div><div class="v" id="pcg-k-att">-</div></div>
             <div class="kpi"><div class="k">Token 消耗</div><div class="v" id="pcg-k-tok">-</div></div>
           </div>
           <div id="pcg-feedback" class="muted">尚未执行生成。</div>
-          <h3>ChapterRecipe JSON 输出</h3>
+          <h3>ChapterRecipe JSON</h3>
           <pre id="pcg-json">{}</pre>
         </div>
       </div>
 
       <div>
         <div class="card">
-          <h2>闵行校区 2D 空间校验俯视图 <span class="muted">[-140..140] × [-110..140]</span></h2>
-          <canvas id="pcg-canvas" width="560" height="500"></canvas>
-          <div class="legend">
-            <span><i class="swatch" style="background:#1c4b78;"></i>思源湖禁区</span>
-            <span><i class="swatch" style="background:#e5c67a;"></i>可进入建筑</span>
-            <span><i class="swatch" style="background:#3fb950;"></i>NPC</span>
-            <span><i class="swatch" style="background:#d29922;"></i>POI 残卷/任务点</span>
-            <span><i class="swatch" style="background:#a371f7;"></i>任务 DAG 流向</span>
+          <h2>
+            实时 Unity 3D 场景展示（闵行校区真实场景）
+            <span class="muted" id="vp-latency">-</span>
+          </h2>
+          <div class="row" style="margin-bottom:10px;">
+            <button class="chip active" data-view="isometric" onclick="setUnityView('isometric', this)">鸟瞰全景</button>
+            <button class="chip" data-view="topdown" onclick="setUnityView('topdown', this)">正交俯视</button>
+            <button class="chip" data-view="lake" onclick="setUnityView('lake', this)">思源湖 & 包图</button>
+            <button class="chip" data-view="mainlib" onclick="setUnityView('mainlib', this)">图书馆主馆</button>
+            <button class="chip" data-view="sceneview" onclick="setUnityView('sceneview', this)">跟随 SceneView</button>
           </div>
+          <div class="viewport-box">
+            <img id="unity-vp-img" alt="Unity 3D Scene Viewport" />
+            <div class="viewport-hud">
+              <span id="vp-mode-badge" class="hud-badge offline">检测 Unity Bridge 中...</span>
+              <span id="vp-view-badge" class="hud-badge">视角：isometric</span>
+            </div>
+          </div>
+          <div class="row" style="margin-top:10px; justify-content:space-between;">
+            <label style="margin:0; display:inline-flex; align-items:center; gap:6px; color:var(--text); cursor:pointer;">
+              <input id="vp-auto-refresh" type="checkbox" onchange="toggleAutoViewport()" />
+              实时流自动刷新（1.5s / 帧，Unity Bridge 在线时生效）
+            </label>
+            <div class="row">
+              <button class="btn btn-sec" style="padding:6px 12px;" onclick="refreshViewport()">立即抓帧</button>
+            </div>
+          </div>
+          <p class="muted" style="margin:8px 0 0;">
+            说明：已移除静态 2D 示意图。Unity Editor 启动 <code>YanyunTools → Forge → Start Bridge Server (17890)</code> 后，此处直接实时渲染 Unity 3D 相机画面；Unity 关闭时展示真实 1920×1200 场景离线渲染图。
+          </p>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- TAB 2: AUTO-QA & FAULT LAB -->
-  <section id="tab-qa" class="tab-pane">
+  <!-- TAB 2: AUTO-TEST & BUG-FIX PIPELINE -->
+  <section id="tab-testfix" class="tab-pane">
+    <div class="stepper">
+      <div class="step-box"><div class="step-num">1</div><div><b>故障/用例注入</b><small>复现 5 类经典客户端 Bug</small></div></div>
+      <div class="step-box"><div class="step-num">2</div><div><b>自动化规则巡检</b><small>4 个 C# 插件实时扫描场景</small></div></div>
+      <div class="step-box"><div class="step-num">3</div><div><b>一键自动修 Bug</b><small>Undo 事务级自动修复</small></div></div>
+      <div class="step-box"><div class="step-num">4</div><div><b>回归验证归零</b><small>自动复检确认 0 Error</small></div></div>
+    </div>
+
     <div class="grid-2">
       <div>
         <div class="card">
-          <h2>自进化 QA 策略演练场</h2>
-          <div class="row">
+          <h2>Step 1：客户端 Bug 注入测试台</h2>
+          <p class="muted" style="margin-top:0;">模拟实际开发中最容易踩坑的 5 类 Unity 客户端 Bug（均绑定可追溯节点路径与物理/任务红线）：</p>
+          <div class="row" style="margin-bottom:8px;">
+            <select id="fault-select" style="flex:2;">
+              <option value="ALL">全部 5 类经典 Bug（完整压力回归集）</option>
+              <option value="FAULT_ROOFTOP_AIRWALL">1. 天台空气墙阻塞 (FAULT_ROOFTOP_AIRWALL)</option>
+              <option value="FAULT_EARLY_PICKUP_DEADLOCK">2. 残卷提前拾取死锁 (FAULT_EARLY_PICKUP_DEADLOCK)</option>
+              <option value="FAULT_FLOATING_NPC">3. NPC 悬空未贴地 (FAULT_FLOATING_NPC)</option>
+              <option value="FAULT_NAVMESH_GAP">4. 主干道寻路断层 (FAULT_NAVMESH_GAP)</option>
+              <option value="FAULT_ILLEGAL_MESH_COLLIDER">5. 违规 MeshCollider (FAULT_ILLEGAL_MESH_COLLIDER)</option>
+            </select>
+            <button class="btn btn-danger" onclick="injectFault()">注入故障</button>
+            <button class="btn btn-sec" onclick="clearFaults()">清理故障</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Step 2–4：自动测试、诊断与一键修 Bug</h2>
+          <div class="row" style="margin-bottom:12px;">
+            <button id="btn-scan" class="btn btn-sec" onclick="runBugScan()">② 自动巡检 (scene.validate)</button>
+            <button id="btn-autofix" class="btn btn-ok" onclick="runBugAutoFix()">③ 自动修复 + ④ 复检</button>
+            <button id="btn-pipeline" class="btn" onclick="runFullTestFixPipeline()">一键全自动：注入 → 巡检 → 修复 → 回归</button>
+          </div>
+
+          <div class="kpi-row">
+            <div class="kpi"><div class="k">扫描节点数</div><div class="v" id="tf-k-scanned">-</div></div>
+            <div class="kpi"><div class="k">修复前 Bug</div><div class="v" id="tf-k-before">-</div></div>
+            <div class="kpi"><div class="k">已自动修复</div><div class="v" id="tf-k-fixed">-</div></div>
+            <div class="kpi"><div class="k">回归残留 Bug</div><div class="v" id="tf-k-after">-</div></div>
+          </div>
+
+          <h3>检测到的 Bug 诊断明细</h3>
+          <div style="overflow-x:auto;">
+            <table class="bug-table">
+              <thead>
+                <tr>
+                  <th>Rule ID</th>
+                  <th>级别</th>
+                  <th>Unity 场景节点路径</th>
+                  <th>问题描述</th>
+                  <th>自动修复</th>
+                </tr>
+              </thead>
+              <tbody id="bug-table-body">
+                <tr><td colspan="5" class="muted">点击“自动巡检”或“一键全自动闭环”查看实时检测与修复结果。</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3>Unity 引擎返回日志</h3>
+          <pre id="tf-json">等待执行自动测试与修 Bug 指令...</pre>
+        </div>
+      </div>
+
+      <div>
+        <div class="card">
+          <h2>自动化巡检探索覆盖率（底层测试策略模块）</h2>
+          <p class="muted" style="margin-top:0;">
+            用于在给定步数预算内自动遍历校园高风险区域（对比固定巡检 / 随机探索 / 风险引导策略；算法层面的策略优化对上层测试流程透明）。
+          </p>
+          <div class="row row-stretch" style="margin-bottom:10px;">
             <div>
               <label>探索策略</label>
               <select id="qa-policy">
-                <option value="self_evolving">self_evolving (UCB1 + 空间风险热力图 + 技能库)</option>
-                <option value="random_explore">random_explore (随机探索基线)</option>
-                <option value="fixed_patrol">fixed_patrol (固定巡检基线)</option>
+                <option value="self_evolving">风险热力图 + UCB1 引导策略</option>
+                <option value="random_explore">随机探索基线</option>
+                <option value="fixed_patrol">固定路线巡检基线</option>
               </select>
             </div>
             <div>
-              <label>步数预算 (Steps)</label>
+              <label>步数预算</label>
               <input id="qa-steps" type="number" value="24" min="5" max="100" />
             </div>
             <div>
@@ -297,105 +401,63 @@
               <input id="qa-seed" type="number" value="42" />
             </div>
           </div>
-          <div class="row" style="margin-top:12px;">
-            <button id="btn-qa-run" class="btn" onclick="runQa()">运行 QA 巡检回合</button>
+          <div class="row" style="margin-bottom:12px;">
+            <button id="btn-qa-run" class="btn btn-sec" onclick="runQa()">运行探索测试回合</button>
+            <button class="btn btn-sec" onclick="resetPolicy()">重置覆盖率热力图</button>
           </div>
-          <div class="kpi-row" style="margin-top:14px;">
-            <div class="kpi"><div class="k">检出 Bug</div><div class="v" id="qa-k-found">-</div></div>
+          <div class="kpi-row">
+            <div class="kpi"><div class="k">检出故障</div><div class="v" id="qa-k-found">-</div></div>
             <div class="kpi"><div class="k">检出率</div><div class="v" id="qa-k-rate">-</div></div>
             <div class="kpi"><div class="k">首 Bug 步数</div><div class="v" id="qa-k-first">-</div></div>
-            <div class="kpi"><div class="k">总耗时步数</div><div class="v" id="qa-k-steps">-</div></div>
+            <div class="kpi"><div class="k">空间覆盖率</div><div class="v" id="qa-k-cov">-</div></div>
           </div>
-          <pre id="qa-json">{}</pre>
-        </div>
-
-        <div class="card">
-          <h2>Unity 6 真机故障注入与自愈控制台</h2>
-          <p class="muted" style="margin-top:0;">直接调用 Unity 6 C# 的 <code>[ForgeTool]</code>（Bridge 在线走毫秒级 HTTP，离线自动走 <code>-batchmode</code>）。</p>
-          <div class="row" style="margin-bottom:8px;">
-            <button class="btn btn-sec" onclick="callUnityTool('scene.summary')">场景概览</button>
-            <button class="btn btn-sec" onclick="callUnityTool('scene.validate')">运行插件校验</button>
-            <button class="btn btn-sec" onclick="callUnityTool('scene.autofix')">一键 AutoFix</button>
-          </div>
-          <div class="row" style="margin-bottom:8px;">
-            <button class="btn btn-danger" onclick="callUnityTool('qa.inject_all_faults')">注入 5 类故障</button>
-            <button class="btn btn-sec" onclick="callUnityTool('qa.clear_all_faults')">清理故障</button>
-            <button id="btn-fault-heal" class="btn" onclick="runUnityFaultHeal()">完整 5-Fault 自愈闭环</button>
-          </div>
-          <pre id="unity-json">点击上方按钮与 Unity 6 引擎交互...</pre>
-        </div>
-      </div>
-
-      <div>
-        <div class="card">
-          <h2>Layer 2：14×12 空间风险热力图 <span class="muted" id="hm-meta">steps=0</span></h2>
-          <canvas id="qa-canvas" width="560" height="420"></canvas>
+          <canvas id="qa-canvas" width="560" height="340"></canvas>
           <div class="legend">
             <span><i class="swatch" style="background:#10233a;"></i>未探索</span>
-            <span><i class="swatch" style="background:#265d97;"></i>已巡检安全区</span>
-            <span><i class="swatch" style="background:#d29922;"></i>中风险异常区</span>
+            <span><i class="swatch" style="background:#265d97;"></i>已覆盖安全区</span>
+            <span><i class="swatch" style="background:#d29922;"></i>单次异常区</span>
             <span><i class="swatch" style="background:#f85149;"></i>高频 Bug 热点</span>
           </div>
         </div>
-        <div class="card">
-          <h2>UCB1 策略臂统计</h2>
-          <div id="ucb-arms" class="list"></div>
-        </div>
       </div>
     </div>
   </section>
 
-  <!-- TAB 3: SELF-EVOLUTION BRAIN -->
-  <section id="tab-brain" class="tab-pane">
-    <div class="grid-2">
-      <div class="card">
-        <h2>
-          Layer 1：Reflexion 约束记忆库
-          <button class="btn btn-danger" style="padding:5px 10px;font-size:12px;" onclick="resetMemory()">清空规则（演示冷启动）</button>
-        </h2>
-        <div id="memory-list" class="list"></div>
-      </div>
-
-      <div class="card">
-        <h2>
-          Layer 3：Voyager 技能与最小回归库
-          <button class="btn btn-danger" style="padding:5px 10px;font-size:12px;" onclick="resetPolicy()">重置 QA 策略热力图</button>
-        </h2>
-        <div id="skills-list" class="list"></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- TAB 4: BENCHMARKS & UNITY GUIDE -->
+  <!-- TAB 3: UNITY GUIDE & BENCHMARKS -->
   <section id="tab-bench" class="tab-pane">
-    <div class="grid-2">
-      <div class="card">
-        <h2>实测：PCG 自进化曲线（Live gpt-6-luna）</h2>
-        <img class="chart-img" src="/api/charts/pcg_evolution_curve.png" alt="PCG Evolution Curve" />
-        <p class="muted">Round 1 冷启动触发 4 条空间违规并自动蒸馏为规则；Round 2–5 连续 100% Pass@1，Token 消耗下降约 45%。</p>
-      </div>
-      <div class="card">
-        <h2>实测：QA 策略对比（Fixed vs Random vs Self-Evolving）</h2>
-        <img class="chart-img" src="/api/charts/qa_policy_comparison.png" alt="QA Policy Comparison" />
-        <p class="muted">自进化策略（UCB1 + 14×12 风险热力图 + 技能库）5 轮平均检出率 100% (5/5)，远超固定巡检 (20%) 与随机探索 (24%)。</p>
-      </div>
-    </div>
-
     <div class="card">
-      <h2>与 Unity 6 编辑器实时联调步骤</h2>
+      <h2>与 Unity 6 编辑器实时联调（开启 3D 实时画面 & 秒级工具响应）</h2>
       <div class="grid-3">
         <div class="item">
-          <div class="item-head"><b>Step 1：打开 Unity 项目</b><span class="tag">Unity 6</span></div>
-          <div class="muted">打开 <code>D:\Unity\Projects\YanyunSJTU</code>，确认顶部菜单栏出现 <code>YanyunTools</code>。</div>
+          <div class="item-head"><b>Step 1：打开 Unity 6 项目</b><span class="tag">Unity 6</span></div>
+          <div class="muted">打开 <code>D:\Unity\Projects\YanyunSJTU</code>，加载闵行校区主场景。</div>
         </div>
         <div class="item">
           <div class="item-head"><b>Step 2：启动编辑器 Bridge</b><span class="tag">:17890</span></div>
-          <div class="muted">点击 <code>YanyunTools → Forge → Start Bridge Server (17890)</code>，或打开 <code>YanyunTools → Forge → Open Hub Window</code>。</div>
+          <div class="muted">菜单点击 <code>YanyunTools → Forge → Start Bridge Server (17890)</code>。</div>
         </div>
         <div class="item">
-          <div class="item-head"><b>Step 3：回到本页面联动</b><span class="tag ok">Live</span></div>
-          <div class="muted">点击右上角“刷新状态”，当 <b>Unity Bridge (:17890)</b> 变绿后，PCG 生成与故障注入均可秒级同步到 SceneView。</div>
+          <div class="item-head"><b>Step 3：实时联动</b><span class="tag ok">Live</span></div>
+          <div class="muted">右上角 <b>Unity Bridge</b> 变绿后，Tab 1 即刻切换为实时 3D 渲染流，Tab 2 故障修复毫秒级生效。</div>
         </div>
+      </div>
+      <div class="row" style="margin-top:12px;">
+        <button class="btn btn-sec" onclick="callQuickUnity('scene.summary')">查询 Unity 场景摘要</button>
+        <button class="btn btn-sec" onclick="callQuickUnity('tools.list')">列出已注册 [ForgeTool]</button>
+      </div>
+      <pre id="bench-unity-json">点击上方按钮查询 Unity 引擎状态...</pre>
+    </div>
+
+    <div class="grid-2-eq">
+      <div class="card">
+        <h2>实测数据：PCG 生成成功率与 Token 效率（Live gpt-6-luna）</h2>
+        <img class="chart-img" src="/api/charts/pcg_evolution_curve.png" alt="PCG Benchmark" />
+        <p class="muted">第 1 轮冷启动捕获 4 条空间约束后，第 2–5 轮连续 100% 一次校验通过，平均 Token 消耗下降约 45%。</p>
+      </div>
+      <div class="card">
+        <h2>实测数据：自动化测试探索策略对比（5-Fault Benchmark）</h2>
+        <img class="chart-img" src="/api/charts/qa_policy_comparison.png" alt="QA Policy Benchmark" />
+        <p class="muted">风险热力图 + UCB1 引导策略 5 轮平均检出率 100% (5/5)，显著优于固定巡检 (20%) 与随机探索 (24%)。</p>
       </div>
     </div>
   </section>
@@ -419,6 +481,9 @@ const PRESETS = [
   }
 ];
 
+let currentView = "isometric";
+let vpTimer = null;
+
 function toast(msg) {
   const el = document.getElementById("toast");
   el.textContent = msg;
@@ -432,8 +497,8 @@ function switchTab(name, btn) {
   document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
   document.getElementById("tab-" + name).classList.add("active");
   btn.classList.add("active");
-  if (name === "qa") loadPolicy();
-  if (name === "brain") { loadMemory(); loadSkills(); }
+  if (name === "testfix") loadPolicy();
+  if (name === "pcg") refreshViewport();
 }
 
 function fillPreset(idx) {
@@ -442,10 +507,7 @@ function fillPreset(idx) {
 }
 
 async function api(url, opts = {}) {
-  const res = await fetch(url, {
-    headers: { "Content-Type": "application/json" },
-    ...opts
-  });
+  const res = await fetch(url, { headers: { "Content-Type": "application/json" }, ...opts });
   if (!res.ok) {
     const txt = await res.text();
     throw new Error(txt || ("HTTP " + res.status));
@@ -458,17 +520,66 @@ async function refreshAll() {
     const st = await api("/api/status");
     document.getElementById("st-model").textContent = st.model + (st.llm_live ? " (Live)" : " (Offline)");
     document.getElementById("dot-llm").className = "dot " + (st.llm_live ? "ok" : "warn");
-    document.getElementById("st-unity").textContent = st.unity_bridge_live ? "已连接" : "离线(Batchmode)";
+    document.getElementById("st-unity").textContent = st.unity_bridge_live ? "已连接 (Live)" : "离线 (Batchmode)";
     document.getElementById("dot-unity").className = "dot " + (st.unity_bridge_live ? "ok" : "warn");
     document.getElementById("st-rules").textContent = st.memory_rules_count;
-    document.getElementById("st-skills").textContent = st.skill_templates_count;
-    document.getElementById("st-cov").textContent = (st.qa_spatial_coverage * 100).toFixed(1) + "%";
-    await Promise.all([loadMemory(), loadSkills(), loadPolicy()]);
+    await Promise.all([refreshViewport(), loadPolicy()]);
   } catch (e) {
     toast("刷新失败: " + e.message);
   }
 }
 
+/* ---- Live Unity 3D Viewport ---- */
+function setUnityView(view, btn) {
+  currentView = view;
+  document.querySelectorAll("[data-view]").forEach(b => b.classList.remove("active"));
+  if (btn) btn.classList.add("active");
+  document.getElementById("vp-view-badge").textContent = "视角：" + view;
+  refreshViewport();
+}
+
+async function refreshViewport() {
+  const img = document.getElementById("unity-vp-img");
+  const modeBadge = document.getElementById("vp-mode-badge");
+  const latEl = document.getElementById("vp-latency");
+  const t0 = performance.now();
+  try {
+    const res = await fetch(`/api/unity/viewport?view=${encodeURIComponent(currentView)}&w=960&h=600&t=${Date.now()}`);
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const isLive = res.headers.get("X-Unity-Live") === "1";
+    const blob = await res.blob();
+    const objUrl = URL.createObjectURL(blob);
+    if (img.dataset.prevUrl) URL.revokeObjectURL(img.dataset.prevUrl);
+    img.dataset.prevUrl = objUrl;
+    img.src = objUrl;
+    const ms = Math.round(performance.now() - t0);
+    if (isLive) {
+      modeBadge.className = "hud-badge live";
+      modeBadge.textContent = "LIVE · Unity 6 实时渲染画面";
+      latEl.textContent = `延迟 ${ms}ms`;
+    } else {
+      modeBadge.className = "hud-badge offline";
+      modeBadge.textContent = "离线实景快照（启动 Unity Bridge :17890 后自动切换实时流）";
+      latEl.textContent = "离线快照";
+    }
+  } catch (e) {
+    modeBadge.className = "hud-badge offline";
+    modeBadge.textContent = "未获取到 Unity 画面";
+    latEl.textContent = e.message;
+  }
+}
+
+function toggleAutoViewport() {
+  const on = document.getElementById("vp-auto-refresh").checked;
+  if (vpTimer) { clearInterval(vpTimer); vpTimer = null; }
+  if (on) {
+    refreshViewport();
+    vpTimer = setInterval(refreshViewport, 1500);
+    toast("已开启实时画面自动刷新（每 1.5s）");
+  }
+}
+
+/* ---- Tab 1: PCG ---- */
 async function runPcg() {
   const btn = document.getElementById("btn-pcg-run");
   btn.disabled = true;
@@ -488,16 +599,13 @@ async function runPcg() {
     document.getElementById("pcg-k-att").textContent = rep.attempts;
     document.getElementById("pcg-k-tok").textContent = rep.tokens_used;
 
-    const rulesInfo = (rep.learned_rule_ids && rep.learned_rule_ids.length)
-      ? `本轮新蒸馏规则：${rep.learned_rule_ids.join(", ")}`
-      : `本轮无新增违规（直接复用已有进化记忆）`;
     const unityInfo = rep.unity_applied
-      ? ` | Unity 同步成功（创建 ${rep.unity_created_objects} 个场景对象）`
-      : "";
-    document.getElementById("pcg-feedback").textContent = rulesInfo + unityInfo;
+      ? `已同步至 Unity 场景（创建 ${rep.unity_created_objects} 个对象）`
+      : `仅完成 JSON 与空间约束校验（勾选“直接生成到 Unity 场景”可实时落地）`;
+    document.getElementById("pcg-feedback").textContent = unityInfo;
     document.getElementById("pcg-json").textContent = JSON.stringify(rep.recipe || rep, null, 2);
-    if (rep.recipe) drawCampusMap(rep.recipe);
     toast(rep.final_passed ? "残章生成并校验通过！" : "生成未完全通过，请查看详情");
+    if (rep.unity_applied) refreshViewport();
     refreshAll();
   } catch (e) {
     toast("生成出错: " + e.message);
@@ -507,103 +615,130 @@ async function runPcg() {
   }
 }
 
-function drawCampusMap(recipe) {
-  const cv = document.getElementById("pcg-canvas");
-  const ctx = cv.getContext("2d");
-  const W = cv.width, H = cv.height, pad = 28;
-  const minX = -140, maxX = 140, minZ = -110, maxZ = 140;
-  const toX = x => pad + ((x - minX) / (maxX - minX)) * (W - pad * 2);
-  const toY = z => H - pad - ((z - minZ) / (maxZ - minZ)) * (H - pad * 2);
-
-  ctx.clearRect(0, 0, W, H);
-  // Grid
-  ctx.strokeStyle = "#182230";
-  ctx.lineWidth = 1;
-  for (let gx = -120; gx <= 120; gx += 40) {
-    ctx.beginPath(); ctx.moveTo(toX(gx), pad); ctx.lineTo(toX(gx), H - pad); ctx.stroke();
-  }
-  for (let gz = -100; gz <= 140; gz += 40) {
-    ctx.beginPath(); ctx.moveTo(pad, toY(gz)); ctx.lineTo(W - pad, toY(gz)); ctx.stroke();
-  }
-  // Campus border
-  ctx.strokeStyle = "#33445a";
-  ctx.lineWidth = 1.5;
-  ctx.strokeRect(pad, pad, W - pad * 2, H - pad * 2);
-
-  // Siyuan Lake exclusion (-42..2, -16..18)
-  const lx0 = toX(-42), lx1 = toX(2), ly0 = toY(18), ly1 = toY(-16);
-  ctx.fillStyle = "rgba(28, 75, 120, 0.55)";
-  ctx.strokeStyle = "#4c9aff";
-  ctx.fillRect(lx0, ly0, lx1 - lx0, ly1 - ly0);
-  ctx.strokeRect(lx0, ly0, lx1 - lx0, ly1 - ly0);
-  ctx.fillStyle = "#9ecbff";
-  ctx.font = "12px Segoe UI";
-  ctx.fillText("思源湖禁区", lx0 + 6, (ly0 + ly1) / 2 + 4);
-
-  if (!recipe) return;
-
-  // Buildings
-  (recipe.buildings || []).forEach(b => {
-    const bw = (b.width / (maxX - minX)) * (W - pad * 2);
-    const bd = (b.depth / (maxZ - minZ)) * (H - pad * 2);
-    const cx = toX(b.x), cy = toY(b.z);
-    ctx.fillStyle = "rgba(229, 198, 122, 0.25)";
-    ctx.strokeStyle = "#e5c67a";
-    ctx.lineWidth = 1.8;
-    ctx.fillRect(cx - bw / 2, cy - bd / 2, bw, bd);
-    ctx.strokeRect(cx - bw / 2, cy - bd / 2, bw, bd);
-    ctx.fillStyle = "#e5c67a";
-    ctx.font = "11px Segoe UI";
-    ctx.fillText(b.name || b.id, cx - bw / 2, cy - bd / 2 - 4);
-  });
-
-  // Quest DAG lines between POIs
-  const poiMap = {};
-  (recipe.pois || []).forEach(p => { poiMap[p.id] = p; });
-  const qMap = {};
-  (recipe.questNodes || []).forEach(q => { qMap[q.id] = q; });
-  ctx.strokeStyle = "#a371f7";
-  ctx.lineWidth = 1.6;
-  ctx.setLineDash([4, 4]);
-  (recipe.questNodes || []).forEach(q => {
-    const target = poiMap[q.targetPoiId];
-    if (!target) return;
-    (q.prerequisites || []).forEach(pid => {
-      const prev = qMap[pid] && poiMap[qMap[pid].targetPoiId];
-      if (!prev) return;
-      ctx.beginPath();
-      ctx.moveTo(toX(prev.x), toY(prev.z));
-      ctx.lineTo(toX(target.x), toY(target.z));
-      ctx.stroke();
+async function clearPcgInUnity() {
+  try {
+    const chId = document.getElementById("pcg-chapter-id").value.trim() || "ch_web_01";
+    const res = await api("/api/unity/call", {
+      method: "POST",
+      body: JSON.stringify({ tool: "pcg.clear_chapter", payload: chId })
     });
-  });
-  ctx.setLineDash([]);
-
-  // POIs
-  (recipe.pois || []).forEach(p => {
-    const cx = toX(p.x), cy = toY(p.z);
-    ctx.fillStyle = "#d29922";
-    ctx.beginPath(); ctx.arc(cx, cy, 5.5, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = "#f2cc60";
-    ctx.font = "11px Segoe UI";
-    ctx.fillText(p.name || p.id, cx + 8, cy + 4);
-  });
-
-  // NPCs
-  (recipe.npcs || []).forEach(n => {
-    const cx = toX(n.x), cy = toY(n.z);
-    ctx.fillStyle = "#3fb950";
-    ctx.beginPath(); ctx.arc(cx, cy, 5, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = "#7ee787";
-    ctx.font = "11px Segoe UI";
-    ctx.fillText(n.name || n.id, cx + 8, cy - 4);
-  });
+    document.getElementById("pcg-feedback").textContent = "清理残章结果：" + JSON.stringify(res);
+    toast("已清理 Unity 中的生成残章");
+    refreshViewport();
+  } catch (e) {
+    toast("清理失败: " + e.message);
+  }
 }
 
+/* ---- Tab 2: Auto-Test & Bug-Fix Pipeline ---- */
+function renderBugTable(issues) {
+  const tbody = document.getElementById("bug-table-body");
+  if (!issues || !issues.length) {
+    tbody.innerHTML = `<tr><td colspan="5" style="color:#7ee787;">当前场景 0 Error，全部校验通过！</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = issues.map(it => `
+    <tr>
+      <td><b>${it.ruleId || it.RuleId || "-"}</b></td>
+      <td><span class="tag ${(it.severity || it.Severity) === 'Error' ? 'err' : ''}">${it.severity || it.Severity || "Error"}</span></td>
+      <td><code>${it.objectPath || it.ObjectPath || "-"}</code></td>
+      <td>${it.message || it.Message || "-"}</td>
+      <td><span class="tag ok">${(it.autoFixable ?? it.AutoFixable) ? "支持 AutoFix" : "需人工"}</span></td>
+    </tr>
+  `).join("");
+}
+
+async function injectFault() {
+  const fid = document.getElementById("fault-select").value;
+  document.getElementById("tf-json").textContent = `正在向 Unity 场景注入故障 [${fid}]...`;
+  try {
+    const res = await api("/api/testfix/inject", { method: "POST", body: JSON.stringify({ fault_id: fid }) });
+    document.getElementById("tf-json").textContent = JSON.stringify(res, null, 2);
+    toast(`已注入故障: ${fid}，请点击“自动巡检”检测`);
+  } catch (e) {
+    document.getElementById("tf-json").textContent = "注入失败: " + e.message;
+  }
+}
+
+async function clearFaults() {
+  document.getElementById("tf-json").textContent = "正在清理全部注入故障...";
+  try {
+    const res = await api("/api/testfix/inject", { method: "POST", body: JSON.stringify({ fault_id: "CLEAR" }) });
+    document.getElementById("tf-json").textContent = JSON.stringify(res, null, 2);
+    toast("已清理全部测试故障");
+  } catch (e) {
+    document.getElementById("tf-json").textContent = "清理失败: " + e.message;
+  }
+}
+
+async function runBugScan() {
+  const btn = document.getElementById("btn-scan");
+  btn.disabled = true;
+  document.getElementById("tf-json").textContent = "正在调用 Unity C# 校验插件 (scene.validate)...";
+  try {
+    const res = await api("/api/testfix/scan", { method: "POST" });
+    document.getElementById("tf-k-scanned").textContent = res.scannedObjects ?? "-";
+    document.getElementById("tf-k-before").textContent = res.errorCount ?? (res.issues ? res.issues.length : 0);
+    document.getElementById("tf-k-fixed").textContent = "-";
+    document.getElementById("tf-k-after").textContent = "-";
+    renderBugTable(res.issues || []);
+    document.getElementById("tf-json").textContent = JSON.stringify(res, null, 2);
+    toast(`巡检完成：发现 ${res.errorCount ?? 0} 个 Error`);
+  } catch (e) {
+    document.getElementById("tf-json").textContent = "巡检失败: " + e.message;
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+async function runBugAutoFix() {
+  const btn = document.getElementById("btn-autofix");
+  btn.disabled = true;
+  document.getElementById("tf-json").textContent = "正在执行 Unity 自动修复 (scene.autofix) + 回归复检...";
+  try {
+    const res = await api("/api/testfix/autofix", { method: "POST" });
+    const fixed = res.autofix?.fixedCount ?? 0;
+    const after = res.recheck?.errorCount ?? 0;
+    document.getElementById("tf-k-fixed").textContent = fixed;
+    document.getElementById("tf-k-after").textContent = after;
+    document.getElementById("tf-k-after").style.color = after === 0 ? "#3fb950" : "#f85149";
+    renderBugTable(res.recheck?.issues || []);
+    document.getElementById("tf-json").textContent = JSON.stringify(res, null, 2);
+    toast(after === 0 ? `自动修复 ${fixed} 处 Bug，回归验证 0 Error！` : `修复 ${fixed} 处，仍残留 ${after} 处`);
+  } catch (e) {
+    document.getElementById("tf-json").textContent = "修复失败: " + e.message;
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+async function runFullTestFixPipeline() {
+  const btn = document.getElementById("btn-pipeline");
+  btn.disabled = true;
+  btn.textContent = "全自动测试与修 Bug 闭环运行中...";
+  document.getElementById("tf-json").textContent = "正在执行：注入 5 类故障 → 自动化巡检 → Undo 事务级自动修复 → 回归复检归零...";
+  try {
+    const res = await api("/api/unity/fault-heal", { method: "POST" });
+    document.getElementById("tf-k-scanned").textContent = res.scannedObjects ?? "All";
+    document.getElementById("tf-k-before").textContent = res.beforeErrors ?? "-";
+    document.getElementById("tf-k-fixed").textContent = res.fixed ?? "-";
+    document.getElementById("tf-k-after").textContent = res.afterErrors ?? "-";
+    document.getElementById("tf-k-after").style.color = (res.afterErrors === 0) ? "#3fb950" : "#f85149";
+    renderBugTable([]);
+    document.getElementById("tf-json").textContent = JSON.stringify(res, null, 2);
+    toast(res.ok ? `全自动闭环通过：${res.beforeErrors} 个 Bug 全部自动修复归零！` : "闭环执行存在异常");
+  } catch (e) {
+    document.getElementById("tf-json").textContent = "闭环执行失败: " + e.message;
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "一键全自动：注入 → 巡检 → 修复 → 回归";
+  }
+}
+
+/* ---- Exploration Coverage (Sub-panel of Tab 2) ---- */
 async function runQa() {
   const btn = document.getElementById("btn-qa-run");
   btn.disabled = true;
-  btn.textContent = "QA 巡检运行中...";
   try {
     const body = {
       policy: document.getElementById("qa-policy").value,
@@ -615,40 +750,25 @@ async function runQa() {
     document.getElementById("qa-k-found").textContent = `${foundCount}/5`;
     document.getElementById("qa-k-rate").textContent = (rep.detection_rate * 100).toFixed(0) + "%";
     document.getElementById("qa-k-first").textContent = rep.steps_to_first_bug ?? "-";
-    document.getElementById("qa-k-steps").textContent = rep.steps_to_all_bugs ?? rep.steps_budget;
-    document.getElementById("qa-json").textContent = JSON.stringify(rep, null, 2);
-    toast(`QA 完成：检出 ${foundCount}/5 个故障`);
-    refreshAll();
+    document.getElementById("qa-k-cov").textContent = (rep.spatial_coverage * 100).toFixed(1) + "%";
+    toast(`探索回合完成：检出 ${foundCount}/5 个故障`);
+    loadPolicy();
   } catch (e) {
-    toast("QA 失败: " + e.message);
+    toast("探索测试失败: " + e.message);
   } finally {
     btn.disabled = false;
-    btn.textContent = "运行 QA 巡检回合";
   }
 }
 
 async function loadPolicy() {
   const p = await api("/api/policy");
-  document.getElementById("hm-meta").textContent = `total_steps=${p.total_steps} | coverage=${(p.spatial_coverage*100).toFixed(1)}%`;
-  drawHeatmap(p);
-  const armsEl = document.getElementById("ucb-arms");
-  armsEl.innerHTML = Object.entries(p.arms).map(([name, a]) => {
-    const pct = Math.min(100, Math.round(a.mean_reward * 80));
-    return `<div class="item">
-      <div class="item-head"><b>${name}</b><span class="tag">pulls=${a.pulls} · mean=${a.mean_reward}</span></div>
-      <div class="bar-bg"><div class="bar-fg" style="width:${pct}%"></div></div>
-    </div>`;
-  }).join("");
-}
-
-function drawHeatmap(p) {
+  document.getElementById("qa-k-cov").textContent = (p.spatial_coverage * 100).toFixed(1) + "%";
   const cv = document.getElementById("qa-canvas");
   const ctx = cv.getContext("2d");
   const W = cv.width, H = cv.height;
   const cols = p.grid_cols, rows = p.grid_rows;
   const cw = W / cols, ch = H / rows;
   ctx.clearRect(0, 0, W, H);
-
   for (let r = 0; r < rows; r++) {
     for (let c = 0; c < cols; c++) {
       const visits = p.visit_grid[r][c] || 0;
@@ -669,93 +789,23 @@ function drawHeatmap(p) {
   }
 }
 
-async function callUnityTool(tool) {
-  document.getElementById("unity-json").textContent = `正在调用 Unity 工具 [${tool}]（离线模式将自动拉起 Unity -batchmode，请稍候）...`;
-  try {
-    const res = await api("/api/unity/call", { method: "POST", body: JSON.stringify({ tool }) });
-    document.getElementById("unity-json").textContent = JSON.stringify(res, null, 2);
-    toast(`Unity 工具 ${tool} 执行完成`);
-  } catch (e) {
-    document.getElementById("unity-json").textContent = "调用失败: " + e.message;
-  }
-}
-
-async function runUnityFaultHeal() {
-  const btn = document.getElementById("btn-fault-heal");
-  btn.disabled = true;
-  document.getElementById("unity-json").textContent = "正在执行 Unity 5-Fault 注入 -> 校验 -> AutoFix -> 复检闭环...";
-  try {
-    const res = await api("/api/unity/fault-heal", { method: "POST" });
-    document.getElementById("unity-json").textContent = JSON.stringify(res, null, 2);
-    toast(res.ok ? "Unity 5-Fault 自愈闭环通过！" : "自愈闭环存在异常");
-  } catch (e) {
-    document.getElementById("unity-json").textContent = "执行失败: " + e.message;
-  } finally {
-    btn.disabled = false;
-  }
-}
-
-async function loadMemory() {
-  const data = await api("/api/memory");
-  const el = document.getElementById("memory-list");
-  if (!data.rules.length) {
-    el.innerHTML = `<div class="muted">当前记忆库为空（冷启动状态）。运行一次 PCG 生成或 QA 演练即可自动蒸馏规则。</div>`;
-    return;
-  }
-  el.innerHTML = data.rules.map(r => `
-    <div class="item">
-      <div class="item-head">
-        <b>[${r.error_code}]</b>
-        <span class="tag">${r.domain} · hits=${r.hits}</span>
-      </div>
-      <div>${r.constraint}</div>
-      <div class="muted" style="margin-top:4px;">触发模式：${r.failure_pattern}</div>
-    </div>
-  `).join("");
-}
-
-async function loadSkills() {
-  const data = await api("/api/skills");
-  const el = document.getElementById("skills-list");
-  if (!data.skills.length) {
-    el.innerHTML = `<div class="muted">暂无已验证技能模板。</div>`;
-    return;
-  }
-  window.__skillsCache = data.skills;
-  el.innerHTML = data.skills.map((s, i) => `
-    <div class="item">
-      <div class="item-head">
-        <b>${s.name}</b>
-        <span class="tag ok">${s.domain} · score=${s.verified_score} · uses=${s.usage_count}</span>
-      </div>
-      <div class="muted">${s.description}</div>
-      ${s.domain === "pcg_chapter" ? `<button class="chip" style="margin-top:6px;" onclick="previewSkill(${i})">在 PCG 地图中预览此蓝图</button>` : ""}
-    </div>
-  `).join("");
-}
-
-function previewSkill(idx) {
-  const s = window.__skillsCache[idx];
-  if (!s || !s.payload) return;
-  document.getElementById("pcg-json").textContent = JSON.stringify(s.payload, null, 2);
-  drawCampusMap(s.payload);
-  switchTab("pcg", document.querySelector(".tab-btn"));
-  toast("已加载技能蓝图到 2D 地图预览");
-}
-
-async function resetMemory() {
-  await api("/api/memory/reset", { method: "POST" });
-  toast("已清空 Layer 1 约束记忆库（可演示冷启动）");
-  refreshAll();
-}
-
 async function resetPolicy() {
   await api("/api/policy/reset", { method: "POST" });
-  toast("已重置 Layer 2 空间热力图与 UCB1 策略");
-  refreshAll();
+  toast("已重置覆盖率热力图");
+  loadPolicy();
 }
 
-drawCampusMap(null);
+/* ---- Tab 3: Quick Unity Query ---- */
+async function callQuickUnity(tool) {
+  document.getElementById("bench-unity-json").textContent = `正在调用 Unity [${tool}]...`;
+  try {
+    const res = await api("/api/unity/call", { method: "POST", body: JSON.stringify({ tool }) });
+    document.getElementById("bench-unity-json").textContent = JSON.stringify(res, null, 2);
+  } catch (e) {
+    document.getElementById("bench-unity-json").textContent = "调用失败: " + e.message;
+  }
+}
+
 refreshAll();
 </script>
 </body>
