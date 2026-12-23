@@ -13,10 +13,14 @@ from pydantic import BaseModel
 
 from yanyun_forge.agents.orchestrator import YanyunForgeOrchestrator
 from yanyun_forge.agents.inengine_planner import plan_inengine_actions
+from yanyun_forge.agents.react_agent import ReActAgentEngine
+from yanyun_forge.agents.player_sim_tester import PlayerSimTestAgent
 
 
-app = FastAPI(title="YanyunForge Agent Hub", version="1.2.1")
+app = FastAPI(title="YanyunForge Agent Hub", version="2.0.0")
 hub = YanyunForgeOrchestrator()
+react_engine = ReActAgentEngine(hub.llm)
+player_sim_tester = PlayerSimTestAgent(hub.llm)
 
 WEB_DIR = Path(__file__).resolve().parent / "web"
 CHARTS_DIR = hub.cfg.runs_dir / "charts"
@@ -53,6 +57,50 @@ class InEnginePlanRequest(BaseModel):
     instruction: str
     anchors: list[dict[str, Any]] = []
     player_pos: list[float] = [0.0, 0.0, 0.0]
+
+
+class ReActStepRequest(BaseModel):
+    session_id: str = ""
+    domain: str = "map_edit"
+    message: str
+    anchors: list[dict[str, Any]] = []
+    player_pos: list[float] = [0.0, 0.0, 0.0]
+    force_execute: bool = False
+    live_game_state: dict[str, Any] = {}
+
+
+class ReActResetRequest(BaseModel):
+    session_id: str = ""
+
+
+class PlaytestPlanRequest(BaseModel):
+    session_id: str = ""
+    user_requirement: str = ""
+    change_summary: str = ""
+    builder_changes_count: int = 0
+    targets: list[dict[str, Any]] = []
+    player_pos: list[float] = [0.0, 2.0, 0.0]
+    live_game_state: dict[str, Any] = {}
+
+
+class PlaytestEvaluateRequest(BaseModel):
+    test_run_id: str = ""
+    session_id: str = ""
+    user_requirement: str = ""
+    change_summary: str = ""
+    builder_changes_count: int = 0
+    step_results: list[dict[str, Any]] = []
+    runtime_exceptions: list[str] = []
+
+
+@app.get("/health")
+def api_health():
+    return {
+        "ok": True,
+        "status": "healthy",
+        "tools_count": len(react_engine.list_tools()),
+        "running_jobs": react_engine.active_running_jobs_count(),
+    }
 
 
 @app.get("/api/status")
@@ -228,13 +276,96 @@ def api_unity_call(req: UnityToolRequest):
 
 @app.post("/api/agent/plan")
 def api_agent_plan(req: InEnginePlanRequest):
-    """Multi-domain AI planner called directly from the Unity In-Engine Agent Studio."""
+    """Legacy single-step planner kept for backwards compatibility."""
     return plan_inengine_actions(
         llm=hub.llm,
         mode=req.mode,
         instruction=req.instruction,
         anchors=req.anchors,
         player_pos=req.player_pos,
+    )
+
+
+@app.post("/api/agent/react/step")
+def api_agent_react_step(req: ReActStepRequest):
+    """True ReAct Multi-Step Agent (sync convenience endpoint)."""
+    return react_engine.run_turn(
+        session_id=req.session_id,
+        domain=req.domain,
+        message=req.message,
+        anchors=req.anchors,
+        player_pos=req.player_pos,
+        force_execute=req.force_execute,
+        live_game_state=req.live_game_state,
+    )
+
+
+@app.get("/api/agent/tools")
+def api_agent_tools():
+    """Return the full catalog of atomic MCP tools exposed to the ReAct Agent."""
+    return {
+        "ok": True,
+        "count": len(react_engine.list_tools()),
+        "running_jobs": react_engine.active_running_jobs_count(),
+        "tools": react_engine.list_tools(),
+    }
+
+
+@app.post("/api/agent/react/start")
+def api_agent_react_start(req: ReActStepRequest):
+    """Non-blocking async ReAct turn starter — never times out, streams steps via /job/{id}."""
+    res = react_engine.start_async_turn(
+        session_id=req.session_id,
+        domain=req.domain,
+        message=req.message,
+        anchors=req.anchors,
+        player_pos=req.player_pos,
+        force_execute=req.force_execute,
+        live_game_state=req.live_game_state,
+    )
+    if not res.get("ok"):
+        raise HTTPException(status_code=int(res.get("error_code", 400)), detail=res.get("error", "request rejected"))
+    return res
+
+
+@app.get("/api/agent/react/job/{job_id}")
+def api_agent_react_job(job_id: str):
+    """Poll live Thought -> MCP Tool -> Observation progress for an active ReAct job."""
+    return react_engine.get_job_status(job_id)
+
+
+@app.post("/api/agent/react/reset")
+def api_agent_react_reset(req: ReActResetRequest):
+    if req.session_id:
+        react_engine.reset_session(req.session_id)
+    return {"ok": True}
+
+
+@app.post("/api/agent/playtest/plan")
+def api_agent_playtest_plan(req: PlaytestPlanRequest):
+    """Independent Player-Sim Test Agent: designs pure player-behavior test plan (zero write tools)."""
+    return player_sim_tester.plan_playtest(
+        session_id=req.session_id,
+        user_requirement=req.user_requirement,
+        change_summary=req.change_summary,
+        builder_changes_count=req.builder_changes_count,
+        targets=req.targets,
+        player_pos=req.player_pos,
+        live_game_state=req.live_game_state,
+    )
+
+
+@app.post("/api/agent/playtest/evaluate")
+def api_agent_playtest_evaluate(req: PlaytestEvaluateRequest):
+    """Independent Player-Sim Test Agent: evaluates real Unity playtest telemetry and returns pass/fail + autofix work order."""
+    return player_sim_tester.evaluate_playtest(
+        test_run_id=req.test_run_id,
+        session_id=req.session_id,
+        user_requirement=req.user_requirement,
+        change_summary=req.change_summary,
+        builder_changes_count=req.builder_changes_count,
+        step_results=req.step_results,
+        runtime_exceptions=req.runtime_exceptions,
     )
 
 
