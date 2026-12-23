@@ -9,6 +9,7 @@ namespace YanyunSJTU.Runtime
     public class CutsceneBeat
     {
         public string cgResourceName; // null/empty = pure black screen narration
+        public string cgFilePath;     // optional absolute disk path for runtime AI-synthesized CG
         public string speaker;
         public string subtitle;
         public float duration;
@@ -246,6 +247,29 @@ namespace YanyunSJTU.Runtime
 
         // ==================== PUBLIC API ====================
 
+        public void ToggleCodexExternal()
+        {
+            codexOpen = !codexOpen;
+            if (codexOpen)
+            {
+                Cursor.lockState = CursorLockMode.None;
+                Cursor.visible = true;
+            }
+        }
+
+        public void RegisterLoreEntry(LoreScrollEntry entry)
+        {
+            if (entry == null || string.IsNullOrEmpty(entry.id)) return;
+            loreLibrary[entry.id] = entry;
+            if (!unlockedLoreIds.Contains(entry.id)) unlockedLoreIds.Add(entry.id);
+        }
+
+        public void RegisterNpcScript(NpcDialogueScript script)
+        {
+            if (script == null || string.IsNullOrEmpty(script.npcId)) return;
+            npcScripts[script.npcId] = script;
+        }
+
         public void ShowSubtitle(string speaker, string text, float duration = 4.2f)
         {
             if (string.IsNullOrEmpty(text)) return;
@@ -365,14 +389,29 @@ namespace YanyunSJTU.Runtime
             {
                 currentBeat = null;
                 currentCgTex = null;
-                ShowSubtitle("师姐 · 沈清音", "师弟，你终于赶到思源门了！快到我身旁按 [E] 对话，我已查明大师兄两卷手札的下落！", 6.5f);
                 return;
             }
             currentBeat = cutsceneQueue.Dequeue();
             beatElapsed = 0f;
-            currentCgTex = string.IsNullOrEmpty(currentBeat.cgResourceName)
-                ? null
-                : Resources.Load<Texture2D>(currentBeat.cgResourceName);
+            currentCgTex = null;
+
+            if (!string.IsNullOrEmpty(currentBeat.cgFilePath) && System.IO.File.Exists(currentBeat.cgFilePath))
+            {
+                try
+                {
+                    byte[] bytes = System.IO.File.ReadAllBytes(currentBeat.cgFilePath);
+                    Texture2D tex = new Texture2D(2, 2, TextureFormat.RGBA32, false);
+                    if (tex.LoadImage(bytes))
+                    {
+                        currentCgTex = tex;
+                    }
+                }
+                catch { }
+            }
+            if (currentCgTex == null && !string.IsNullOrEmpty(currentBeat.cgResourceName))
+            {
+                currentCgTex = Resources.Load<Texture2D>(currentBeat.cgResourceName);
+            }
         }
 
         private void SkipCutscene()
@@ -548,27 +587,27 @@ namespace YanyunSJTU.Runtime
             int chars = Mathf.Clamp(Mathf.FloorToInt(beatElapsed * 68f), 0, currentBeat.subtitle.Length);
             string shown = currentBeat.subtitle.Substring(0, chars);
 
-            GUIStyle spkStyle = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontSize = 15, fontStyle = FontStyle.Bold };
-            spkStyle.normal.textColor = new Color(1f, 0.85f, 0.42f);
-            GUI.Label(new Rect(60f, sh - barH + 8f, sw - 120f, 24f), $"—— {currentBeat.speaker} ——", spkStyle);
+            GUIStyle spkStyle = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontSize = 17, fontStyle = FontStyle.Bold };
+            spkStyle.normal.textColor = new Color(1f, 0.88f, 0.44f);
+            GUI.Label(new Rect(60f, sh - barH + 4f, sw - 120f, 26f), $"—— {currentBeat.speaker} ——", spkStyle);
 
-            GUIStyle subStyle = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontSize = 18, wordWrap = true };
+            GUIStyle subStyle = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontSize = 20, fontStyle = FontStyle.Bold, wordWrap = true };
             subStyle.normal.textColor = Color.white;
-            GUI.Label(new Rect(80f, sh - barH + 34f, sw - 160f, barH - 44f), shown, subStyle);
+            GUI.Label(new Rect(80f, sh - barH + 30f, sw - 160f, barH - 34f), shown, subStyle);
 
-            GUIStyle skipStyle = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleRight, fontSize = 12 };
-            skipStyle.normal.textColor = new Color(0.75f, 0.75f, 0.75f);
-            GUI.Label(new Rect(sw - 340f, 16f, 320f, 24f), "[Space / 点击] 继续    [ESC] 跳过过场动画", skipStyle);
+            GUIStyle skipStyle = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleRight, fontSize = 15, fontStyle = FontStyle.Bold };
+            skipStyle.normal.textColor = new Color(0.88f, 0.88f, 0.88f);
+            GUI.Label(new Rect(sw - 420f, 16f, 400f, 28f), "[Space / 点击] 继续    [ESC] 跳过过场动画", skipStyle);
         }
 
         private void DrawLoreScrollModal()
         {
             float sw = Screen.width, sh = Screen.height;
-            GUI.color = new Color(0f, 0f, 0f, 0.62f);
+            GUI.color = new Color(0f, 0f, 0f, 0.68f);
             GUI.DrawTexture(new Rect(0, 0, sw, sh), blackTex);
             GUI.color = Color.white;
 
-            float w = 620f, h = 440f;
+            float w = Mathf.Min(780f, sw - 80f), h = Mathf.Min(560f, sh - 80f);
             float x = (sw - w) * 0.5f, y = (sh - h) * 0.5f;
 
             // Rice paper scroll panel with gold & crimson宋韵 trim
@@ -578,24 +617,25 @@ namespace YanyunSJTU.Runtime
             GUI.DrawTexture(new Rect(x + 14, y + h - 18, w - 28, 3f), crimsonTex);
 
             // Red seal stamp on top-right
-            GUI.DrawTexture(new Rect(x + w - 92, y + 28, 62, 62), crimsonTex);
-            GUIStyle sealStyle = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontSize = 13, fontStyle = FontStyle.Bold, wordWrap = true };
+            GUI.DrawTexture(new Rect(x + w - 102, y + 28, 72, 72), crimsonTex);
+            GUIStyle sealStyle = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontSize = 17, fontStyle = FontStyle.Bold, wordWrap = true };
             sealStyle.normal.textColor = new Color(0.98f, 0.94f, 0.86f);
-            GUI.Label(new Rect(x + w - 90, y + 30, 58, 58), activeScroll.sealText, sealStyle);
+            GUI.Label(new Rect(x + w - 100, y + 30, 68, 68), activeScroll.sealText, sealStyle);
 
-            GUIStyle titleStyle = new GUIStyle(GUI.skin.label) { fontSize = 22, fontStyle = FontStyle.Bold };
+            GUIStyle titleStyle = new GUIStyle(GUI.skin.label) { fontSize = 28, fontStyle = FontStyle.Bold };
             titleStyle.normal.textColor = new Color(0.22f, 0.12f, 0.08f);
-            GUI.Label(new Rect(x + 34, y + 30, w - 140, 32), activeScroll.title, titleStyle);
+            GUI.Label(new Rect(x + 36, y + 28, w - 156, 40), activeScroll.title, titleStyle);
 
-            GUIStyle subStyle = new GUIStyle(GUI.skin.label) { fontSize = 13, fontStyle = FontStyle.Italic };
+            GUIStyle subStyle = new GUIStyle(GUI.skin.label) { fontSize = 17, fontStyle = FontStyle.Italic };
             subStyle.normal.textColor = new Color(0.48f, 0.28f, 0.16f);
-            GUI.Label(new Rect(x + 34, y + 66, w - 140, 22), activeScroll.subtitle, subStyle);
+            GUI.Label(new Rect(x + 36, y + 72, w - 156, 28), activeScroll.subtitle, subStyle);
 
-            GUIStyle bodyStyle = new GUIStyle(GUI.skin.label) { fontSize = 15, wordWrap = true };
-            bodyStyle.normal.textColor = new Color(0.16f, 0.14f, 0.12f);
-            GUI.Label(new Rect(x + 34, y + 106, w - 68, h - 180), activeScroll.body, bodyStyle);
+            GUIStyle bodyStyle = new GUIStyle(GUI.skin.label) { fontSize = 20, wordWrap = true };
+            bodyStyle.normal.textColor = new Color(0.14f, 0.12f, 0.10f);
+            GUI.Label(new Rect(x + 36, y + 114, w - 72, h - 196), activeScroll.body, bodyStyle);
 
-            if (GUI.Button(new Rect(x + (w - 200f) * 0.5f, y + h - 62f, 200f, 34f), "收卷入囊（Space / E）"))
+            GUIStyle btnSt = new GUIStyle(GUI.skin.button) { fontSize = 18, fontStyle = FontStyle.Bold };
+            if (GUI.Button(new Rect(x + (w - 260f) * 0.5f, y + h - 68f, 260f, 42f), "收卷入囊（Space / E）", btnSt))
             {
                 activeScroll = null;
             }
@@ -604,31 +644,32 @@ namespace YanyunSJTU.Runtime
         private void DrawDialoguePanel()
         {
             float sw = Screen.width, sh = Screen.height;
-            float w = Mathf.Min(780f, sw - 60f);
-            float h = 230f;
+            float w = Mathf.Min(940f, sw - 60f);
+            float h = 300f;
             float x = (sw - w) * 0.5f;
             float y = sh - h - 26f;
 
-            GUI.DrawTexture(new Rect(x - 2, y - 2, w + 4, h + 4), goldTex);
+            GUI.DrawTexture(new Rect(x - 3, y - 3, w + 6, h + 6), goldTex);
             GUI.DrawTexture(new Rect(x, y, w, h), darkPanelTex);
 
-            GUIStyle nameStyle = new GUIStyle(GUI.skin.label) { fontSize = 16, fontStyle = FontStyle.Bold };
-            nameStyle.normal.textColor = new Color(1f, 0.85f, 0.42f);
-            GUI.Label(new Rect(x + 24, y + 14, w - 48, 26), dialogueCurrentSpeaker, nameStyle);
+            GUIStyle nameStyle = new GUIStyle(GUI.skin.label) { fontSize = 24, fontStyle = FontStyle.Bold };
+            nameStyle.normal.textColor = new Color(1f, 0.88f, 0.44f);
+            GUI.Label(new Rect(x + 28, y + 14, w - 56, 34), dialogueCurrentSpeaker, nameStyle);
 
             // Instant crisp dialogue display (120 chars/sec so player never waits!)
             int chars = Mathf.Clamp(Mathf.FloorToInt(dialogueTypingElapsed * 120f), 0, dialogueCurrentLine.Length);
             string shown = dialogueCurrentLine.Substring(0, chars);
-            GUIStyle lineStyle = new GUIStyle(GUI.skin.label) { fontSize = 15, wordWrap = true };
-            lineStyle.normal.textColor = new Color(0.95f, 0.94f, 0.90f);
-            GUI.Label(new Rect(x + 24, y + 46, w - 48, 72), shown, lineStyle);
+            GUIStyle lineStyle = new GUIStyle(GUI.skin.label) { fontSize = 21, wordWrap = true };
+            lineStyle.normal.textColor = new Color(0.98f, 0.97f, 0.94f);
+            GUI.Label(new Rect(x + 28, y + 54, w - 56, 94), shown, lineStyle);
 
+            GUIStyle choiceBtnStyle = new GUIStyle(GUI.skin.button) { fontSize = 19, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleLeft, padding = new RectOffset(14, 14, 4, 4) };
             if (!dialogueShowingReply)
             {
                 for (int i = 0; i < activeDialogue.choices.Count; i++)
                 {
-                    Rect btn = new Rect(x + 24, y + 122 + i * 32f, w - 48, 28f);
-                    if (GUI.Button(btn, $"[{i + 1}] {activeDialogue.choices[i].optionText}"))
+                    Rect btn = new Rect(x + 28, y + 152 + i * 44f, w - 56, 38f);
+                    if (GUI.Button(btn, $"[{i + 1}] {activeDialogue.choices[i].optionText}", choiceBtnStyle))
                     {
                         SelectDialogueChoice(i);
                     }
@@ -636,7 +677,8 @@ namespace YanyunSJTU.Runtime
             }
             else
             {
-                if (GUI.Button(new Rect(x + w - 210, y + h - 46, 186, 32), "结束对话（Space / E）"))
+                GUIStyle endBtnStyle = new GUIStyle(GUI.skin.button) { fontSize = 19, fontStyle = FontStyle.Bold };
+                if (GUI.Button(new Rect(x + w - 250, y + h - 54, 222, 40), "结束对话（Space / E）", endBtnStyle))
                 {
                     CloseDialogue();
                 }
@@ -646,22 +688,23 @@ namespace YanyunSJTU.Runtime
         private void DrawCodexModal()
         {
             float sw = Screen.width, sh = Screen.height;
-            float w = 720f, h = 460f;
+            float w = Mathf.Min(900f, sw - 80f), h = Mathf.Min(560f, sh - 80f);
             float x = (sw - w) * 0.5f, y = (sh - h) * 0.5f;
             GUI.DrawTexture(new Rect(x - 3, y - 3, w + 6, h + 6), goldTex);
             GUI.DrawTexture(new Rect(x, y, w, h), darkPanelTex);
 
-            GUIStyle hdr = new GUIStyle(GUI.skin.label) { fontSize = 18, fontStyle = FontStyle.Bold };
-            hdr.normal.textColor = new Color(1f, 0.86f, 0.44f);
-            GUI.Label(new Rect(x + 22, y + 14, 480, 28), $"《南洋奇闻图鉴》  已收录 {unlockedLoreIds.Count}/{loreLibrary.Count} 卷  [L/ESC 关闭]", hdr);
+            GUIStyle hdr = new GUIStyle(GUI.skin.label) { fontSize = 24, fontStyle = FontStyle.Bold };
+            hdr.normal.textColor = new Color(1f, 0.88f, 0.46f);
+            GUI.Label(new Rect(x + 24, y + 14, w - 48, 34), $"《南洋奇闻图鉴》  已收录 {unlockedLoreIds.Count}/{loreLibrary.Count} 卷  [L/ESC 关闭]", hdr);
 
+            GUIStyle listBtn = new GUIStyle(GUI.skin.button) { fontSize = 17, fontStyle = FontStyle.Bold };
             // Left list
             for (int i = 0; i < unlockedLoreIds.Count; i++)
             {
                 string id = unlockedLoreIds[i];
                 if (loreLibrary.TryGetValue(id, out LoreScrollEntry e))
                 {
-                    if (GUI.Button(new Rect(x + 20, y + 56 + i * 34f, 210, 30), e.title))
+                    if (GUI.Button(new Rect(x + 22, y + 62 + i * 42f, 250, 36), e.title, listBtn))
                     {
                         codexSelectedIndex = i;
                     }
@@ -669,17 +712,17 @@ namespace YanyunSJTU.Runtime
             }
 
             // Right detail
-            GUIStyle detail = new GUIStyle(GUI.skin.label) { fontSize = 14, wordWrap = true };
-            detail.normal.textColor = new Color(0.94f, 0.92f, 0.86f);
+            GUIStyle detail = new GUIStyle(GUI.skin.label) { fontSize = 19, wordWrap = true };
+            detail.normal.textColor = new Color(0.96f, 0.94f, 0.88f);
             if (unlockedLoreIds.Count == 0)
             {
-                GUI.Label(new Rect(x + 250, y + 66, w - 270, 300), "尚未收录任何古籍残卷。\n\n提示：探索思源湖心亭、包玉刚图书馆古籍大厅、东中院阶梯教室、菁菁堂舞台与图书馆主馆飞檐，拾取发光卷轴即可自动收录！", detail);
+                GUI.Label(new Rect(x + 292, y + 70, w - 314, h - 100), "尚未收录任何古籍残卷。\n\n提示：探索思源湖心亭、包玉刚图书馆古籍大厅、东中院阶梯教室、菁菁堂舞台与图书馆主馆飞檐，拾取发光卷轴即可自动收录！", detail);
             }
             else
             {
                 codexSelectedIndex = Mathf.Clamp(codexSelectedIndex, 0, unlockedLoreIds.Count - 1);
                 LoreScrollEntry sel = loreLibrary[unlockedLoreIds[codexSelectedIndex]];
-                GUI.Label(new Rect(x + 250, y + 56, w - 270, 360), $"【{sel.title}】\n{sel.subtitle}\n\n{sel.body}", detail);
+                GUI.Label(new Rect(x + 292, y + 62, w - 314, h - 90), $"【{sel.title}】\n{sel.subtitle}\n\n{sel.body}", detail);
             }
         }
 
@@ -687,23 +730,23 @@ namespace YanyunSJTU.Runtime
         {
             if (subtitleTimer <= 0f || string.IsNullOrEmpty(activeSubtitle.text)) return;
             float sw = Screen.width, sh = Screen.height;
-            float w = Mathf.Min(700f, sw - 80f);
-            float h = 64f;
+            float w = Mathf.Min(880f, sw - 80f);
+            float h = 88f;
             float x = (sw - w) * 0.5f;
-            float y = sh - 156f;
+            float y = sh - 182f;
 
             float alpha = Mathf.Clamp01(subtitleTimer * 1.5f);
             GUI.color = new Color(1f, 1f, 1f, alpha);
             GUI.DrawTexture(new Rect(x, y, w, h), darkPanelTex);
-            GUI.DrawTexture(new Rect(x, y, w, 2f), goldTex);
+            GUI.DrawTexture(new Rect(x, y, w, 3f), goldTex);
 
-            GUIStyle spk = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontSize = 12, fontStyle = FontStyle.Bold };
-            spk.normal.textColor = new Color(1f, 0.86f, 0.42f);
-            GUI.Label(new Rect(x + 12, y + 4, w - 24, 18), $"【{activeSubtitle.speaker}】", spk);
+            GUIStyle spk = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontSize = 15, fontStyle = FontStyle.Bold };
+            spk.normal.textColor = new Color(1f, 0.88f, 0.44f);
+            GUI.Label(new Rect(x + 14, y + 6, w - 28, 24), $"【{activeSubtitle.speaker}】", spk);
 
-            GUIStyle txt = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontSize = 14, wordWrap = true };
+            GUIStyle txt = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontSize = 18, fontStyle = FontStyle.Bold, wordWrap = true };
             txt.normal.textColor = Color.white;
-            GUI.Label(new Rect(x + 16, y + 22, w - 32, 38), activeSubtitle.text, txt);
+            GUI.Label(new Rect(x + 20, y + 30, w - 40, 52), activeSubtitle.text, txt);
             GUI.color = Color.white;
         }
 

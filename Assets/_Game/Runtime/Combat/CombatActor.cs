@@ -58,6 +58,11 @@ namespace YanyunSJTU.Runtime
             CurrentHp = Mathf.Clamp(hp, 0f, maxHp);
         }
 
+        public void ScaleAttackDamage(float mult)
+        {
+            lightAttackDamage = Mathf.Clamp(lightAttackDamage * Mathf.Clamp(mult, 0.2f, 5f), 5f, 500f);
+        }
+
         private void Awake()
         {
             CurrentHp = maxHp;

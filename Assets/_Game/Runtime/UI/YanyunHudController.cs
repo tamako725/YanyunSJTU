@@ -86,61 +86,41 @@ namespace YanyunSJTU.Runtime
         private void BuildStaticLayer()
         {
             Transform staticRoot = ui.StaticCanvas.transform;
-            Color panelBg = new Color(0.06f, 0.08f, 0.11f, 0.80f);
-            Color gold = new Color(0.85f, 0.70f, 0.36f, 0.92f);
+            Color panelBg = new Color(0.04f, 0.06f, 0.09f, 0.84f);
+            Color gold = new Color(0.92f, 0.78f, 0.42f, 0.92f);
 
-            // 左上：侠客气血/体力静态底框
-            GameObject vitalsFrame = ui.CreatePanel(
+            // 左上：侠客气血/体力条（高清晰放大版）
+            ui.CreatePanel(
                 staticRoot, "Static_VitalsFrame",
                 new Vector2(0f, 1f), new Vector2(0f, 1f),
-                new Vector2(22f, -20f), new Vector2(360f, 108f),
+                new Vector2(18f, -16f), new Vector2(360f, 90f),
                 panelBg, gold);
-            Text heroName = ui.CreateText(
-                vitalsFrame.transform, "HeroTitle",
-                "南洋游侠 · 思源问剑", 20, FontStyle.Bold, TextAnchor.UpperLeft,
-                new Color(0.96f, 0.92f, 0.82f, 1f));
-            RectTransform ht = heroName.rectTransform;
-            ht.anchorMin = new Vector2(0f, 1f);
-            ht.anchorMax = new Vector2(1f, 1f);
-            ht.pivot = new Vector2(0f, 1f);
-            ht.anchoredPosition = new Vector2(14f, -10f);
-            ht.sizeDelta = new Vector2(-28f, 28f);
 
-            // 顶部中央：罗盘底框
+            // 顶部中央：方向罗盘（大号醒目字）
             ui.CreatePanel(
                 staticRoot, "Static_CompassFrame",
                 new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
-                new Vector2(0f, -18f), new Vector2(540f, 56f),
+                new Vector2(0f, -14f), new Vector2(600f, 56f),
                 panelBg, gold);
 
-            // 右上：任务追踪底框
-            GameObject questFrame = ui.CreatePanel(
+            // 右上：残章任务追踪（大号清晰字）
+            ui.CreatePanel(
                 staticRoot, "Static_QuestFrame",
                 new Vector2(1f, 1f), new Vector2(1f, 1f),
-                new Vector2(-22f, -20f), new Vector2(400f, 168f),
+                new Vector2(-18f, -16f), new Vector2(450f, 118f),
                 panelBg, gold);
-            Text header = ui.CreateText(
-                questFrame.transform, "QuestHeader",
-                "《思源无声》· 残章追踪", 20, FontStyle.Bold, TextAnchor.UpperLeft,
-                new Color(0.96f, 0.84f, 0.44f, 1f));
-            RectTransform qht = header.rectTransform;
-            qht.anchorMin = new Vector2(0f, 1f);
-            qht.anchorMax = new Vector2(1f, 1f);
-            qht.pivot = new Vector2(0f, 1f);
-            qht.anchoredPosition = new Vector2(14f, -10f);
-            qht.sizeDelta = new Vector2(-28f, 28f);
 
-            // 右下：静态键位提示栏（零 Rebuild）
+            // 右下：菜单快捷提示条（清晰醒目）
             GameObject skillBar = ui.CreatePanel(
                 staticRoot, "Static_SkillBar",
                 new Vector2(1f, 0f), new Vector2(1f, 0f),
-                new Vector2(-22f, 22f), new Vector2(520f, 64f),
+                new Vector2(-18f, 16f), new Vector2(660f, 48f),
                 panelBg, gold);
             Text keys = ui.CreateText(
                 skillBar.transform, "SkillKeys",
-                "[左键/J] 连招   [Q/F] 卸势弹反   [Space] 二段轻功\n[Ctrl/右] 空冲   [E] 交互   [L] 图鉴   [F5/F9] 存读档   [F3] 性能",
-                15, FontStyle.Normal, TextAnchor.MiddleCenter,
-                new Color(0.90f, 0.88f, 0.82f, 0.95f));
+                "[ESC]菜单  [M]地图  [F2]AI造物  [Ctrl+左键]自由光标打锚点",
+                18, FontStyle.Bold, TextAnchor.MiddleCenter,
+                new Color(1.0f, 0.92f, 0.62f, 1f));
             UIManager.StretchFull(keys.rectTransform, 10f, 4f);
         }
 
@@ -155,31 +135,31 @@ namespace YanyunSJTU.Runtime
             vrt.anchorMin = new Vector2(0f, 1f);
             vrt.anchorMax = new Vector2(0f, 1f);
             vrt.pivot = new Vector2(0f, 1f);
-            vrt.anchoredPosition = new Vector2(22f, -20f);
-            vrt.sizeDelta = new Vector2(360f, 108f);
+            vrt.anchoredPosition = new Vector2(18f, -16f);
+            vrt.sizeDelta = new Vector2(360f, 90f);
 
             hpFillImg = ui.CreateFillBar(
                 vitalsDyn.transform, "HPBar",
-                new Vector2(14f, -44f), new Vector2(332f, 16f),
-                new Color(0.14f, 0.16f, 0.20f, 0.92f),
-                new Color(0.82f, 0.22f, 0.20f, 0.96f));
+                new Vector2(14f, -14f), new Vector2(332f, 18f),
+                new Color(0.14f, 0.16f, 0.20f, 0.94f),
+                new Color(0.86f, 0.22f, 0.20f, 0.98f));
 
             staminaFillImg = ui.CreateFillBar(
                 vitalsDyn.transform, "StaminaBar",
-                new Vector2(14f, -66f), new Vector2(332f, 12f),
-                new Color(0.14f, 0.16f, 0.20f, 0.92f),
-                new Color(0.24f, 0.80f, 0.74f, 0.96f));
+                new Vector2(14f, -38f), new Vector2(332f, 12f),
+                new Color(0.14f, 0.16f, 0.20f, 0.94f),
+                new Color(0.24f, 0.84f, 0.78f, 0.98f));
 
             vitalsLabel = ui.CreateText(
                 vitalsDyn.transform, "VitalsState",
-                "状态：Idle", 15, FontStyle.Normal, TextAnchor.UpperLeft,
-                new Color(0.82f, 0.86f, 0.88f, 0.95f));
+                "南洋游侠", 18, FontStyle.Bold, TextAnchor.UpperLeft,
+                new Color(0.96f, 0.97f, 0.98f, 0.98f));
             RectTransform slt = vitalsLabel.rectTransform;
             slt.anchorMin = new Vector2(0f, 1f);
             slt.anchorMax = new Vector2(1f, 1f);
             slt.pivot = new Vector2(0f, 1f);
-            slt.anchoredPosition = new Vector2(14f, -82f);
-            slt.sizeDelta = new Vector2(-28f, 22f);
+            slt.anchoredPosition = new Vector2(14f, -56f);
+            slt.sizeDelta = new Vector2(-28f, 28f);
 
             // 2. 顶部罗盘动态文本
             GameObject compassDyn = new GameObject("Dyn_Compass");
@@ -188,42 +168,36 @@ namespace YanyunSJTU.Runtime
             crt.anchorMin = new Vector2(0.5f, 1f);
             crt.anchorMax = new Vector2(0.5f, 1f);
             crt.pivot = new Vector2(0.5f, 1f);
-            crt.anchoredPosition = new Vector2(0f, -18f);
-            crt.sizeDelta = new Vector2(540f, 56f);
+            crt.anchoredPosition = new Vector2(0f, -14f);
+            crt.sizeDelta = new Vector2(600f, 56f);
 
             compassText = ui.CreateText(
                 compassDyn.transform, "CompassInfo",
-                "北 N  ·  寻找饮水思源界碑", 18, FontStyle.Bold, TextAnchor.MiddleCenter,
-                new Color(1.0f, 0.88f, 0.44f, 1f));
-            UIManager.StretchFull(compassText.rectTransform, 10f, 4f);
+                "北 N  ·  寻找饮水思源界碑", 23, FontStyle.Bold, TextAnchor.MiddleCenter,
+                new Color(1.0f, 0.92f, 0.50f, 1f));
+            UIManager.StretchFull(compassText.rectTransform, 12f, 4f);
 
-            // 3. 右上任务追踪动态文本
+            // 3. 右上精简任务提示
             GameObject questDyn = new GameObject("Dyn_Quest");
             questDyn.transform.SetParent(dynRoot, false);
             RectTransform qrt = questDyn.AddComponent<RectTransform>();
             qrt.anchorMin = new Vector2(1f, 1f);
             qrt.anchorMax = new Vector2(1f, 1f);
             qrt.pivot = new Vector2(1f, 1f);
-            qrt.anchoredPosition = new Vector2(-22f, -20f);
-            qrt.sizeDelta = new Vector2(400f, 168f);
+            qrt.anchoredPosition = new Vector2(-18f, -16f);
+            qrt.sizeDelta = new Vector2(450f, 118f);
 
             questTitleText = ui.CreateText(
                 questDyn.transform, "QuestTitle",
-                string.Empty, 18, FontStyle.Bold, TextAnchor.UpperLeft,
-                new Color(0.98f, 0.96f, 0.90f, 1f));
-            SetTopLeftRect(questTitleText.rectTransform, 14f, -44f, 372f, 28f);
+                string.Empty, 22, FontStyle.Bold, TextAnchor.UpperLeft,
+                new Color(1.0f, 0.88f, 0.46f, 1f));
+            SetTopLeftRect(questTitleText.rectTransform, 14f, -12f, 422f, 32f);
 
             questObjectiveText = ui.CreateText(
                 questDyn.transform, "QuestObjective",
-                string.Empty, 16, FontStyle.Normal, TextAnchor.UpperLeft,
-                new Color(0.84f, 0.90f, 0.88f, 0.96f));
-            SetTopLeftRect(questObjectiveText.rectTransform, 14f, -74f, 372f, 52f);
-
-            questStatsText = ui.CreateText(
-                questDyn.transform, "QuestStats",
-                string.Empty, 15, FontStyle.Normal, TextAnchor.UpperLeft,
-                new Color(0.92f, 0.80f, 0.48f, 0.96f));
-            SetTopLeftRect(questStatsText.rectTransform, 14f, -132f, 372f, 28f);
+                string.Empty, 19, FontStyle.Bold, TextAnchor.UpperLeft,
+                new Color(0.95f, 0.97f, 0.96f, 0.98f));
+            SetTopLeftRect(questObjectiveText.rectTransform, 14f, -48f, 422f, 62f);
         }
 
         private static void SetTopLeftRect(RectTransform rt, float x, float y, float w, float h)
@@ -241,8 +215,9 @@ namespace YanyunSJTU.Runtime
 
             bool blockedByNarrative = NarrativeDirector.Instance != null &&
                 (NarrativeDirector.Instance.IsCutscenePlaying || NarrativeDirector.Instance.IsScrollOpen || NarrativeDirector.Instance.IsCodexOpen);
-            ui.SetHudVisible(!blockedByNarrative);
-            if (blockedByNarrative) return;
+            bool blockedByMenu = GameMenuController.ShouldHideDefaultHud;
+            ui.SetHudVisible(!blockedByNarrative && !blockedByMenu);
+            if (blockedByNarrative || blockedByMenu) return;
 
             UpdateVitalsDirty();
             if (questDirty)
@@ -309,22 +284,41 @@ namespace YanyunSJTU.Runtime
             }
         }
 
+        private bool TryResolveCurrentObjective(out string targetName, out Vector3 targetPos)
+        {
+            if (quests != null && quests.TryGetDynamicTarget(out targetName, out targetPos))
+            {
+                return true;
+            }
+            POIAnchor target = ResolveCurrentObjectiveAnchor();
+            if (target != null)
+            {
+                targetName = target.DisplayName;
+                targetPos = target.transform.position;
+                return true;
+            }
+            targetName = string.Empty;
+            targetPos = Vector3.zero;
+            return false;
+        }
+
         private void UpdateCompassText()
         {
             if (compassText == null) return;
             float camYaw = Camera.main != null ? Camera.main.transform.eulerAngles.y : player.transform.eulerAngles.y;
             string cardinal = YawToCardinal(camYaw);
 
-            POIAnchor target = ResolveCurrentObjectiveAnchor();
             string next;
-            if (target != null)
+            if (TryResolveCurrentObjective(out string targetName, out Vector3 targetPos))
             {
-                float dist = Vector3.Distance(player.transform.position, target.transform.position);
-                next = $"{cardinal}   ◆ {target.DisplayName}  ({dist:F0}m)";
+                Vector3 toTarget = targetPos - player.transform.position;
+                float dist = toTarget.magnitude;
+                string relDir = ComputeRelativeDirectionArrow(camYaw, toTarget);
+                next = $"{cardinal}  ·  {relDir} ◆ {targetName} ({dist:F0}m)";
             }
             else
             {
-                next = $"{cardinal}   ·  自由探索南洋交大";
+                next = $"{cardinal}  ·  自由探索南洋交大";
             }
 
             if (next != lastCompassStr)
@@ -332,6 +326,77 @@ namespace YanyunSJTU.Runtime
                 lastCompassStr = next;
                 compassText.text = next;
             }
+        }
+
+        private GUIStyle waypointStyle;
+
+        private void OnGUI()
+        {
+            if (player == null || Camera.main == null) return;
+            if (GameMenuController.ShouldHideDefaultHud) return;
+            if (NarrativeDirector.Instance != null && NarrativeDirector.Instance.IsModalBlockingInput) return;
+
+            if (!TryResolveCurrentObjective(out string targetName, out Vector3 targetWorldBase)) return;
+
+            if (waypointStyle == null)
+            {
+                waypointStyle = new GUIStyle(GUI.skin.box)
+                {
+                    fontSize = 12,
+                    fontStyle = FontStyle.Bold,
+                    alignment = TextAnchor.MiddleCenter,
+                    richText = true,
+                    normal = { textColor = new Color(1.0f, 0.90f, 0.45f, 1f) }
+                };
+            }
+
+            Vector3 worldPos = targetWorldBase + Vector3.up * 2.6f;
+            float dist = Vector3.Distance(player.transform.position, targetWorldBase);
+            Vector3 sp = Camera.main.WorldToScreenPoint(worldPos);
+
+            bool behind = sp.z < 0f;
+            if (behind)
+            {
+                sp.x = Screen.width - sp.x;
+                sp.y = Screen.height - sp.y;
+            }
+
+            float guiX = sp.x;
+            float guiY = Screen.height - sp.y;
+            bool offscreen = behind || guiX < 55f || guiX > Screen.width - 55f || guiY < 75f || guiY > Screen.height - 65f;
+
+            float clampedX = Mathf.Clamp(guiX, 82f, Screen.width - 82f);
+            float clampedY = Mathf.Clamp(guiY, 82f, Screen.height - 68f);
+
+            string arrow = "◆";
+            if (offscreen)
+            {
+                if (behind) arrow = "▼";
+                else if (guiX < 55f) arrow = "◀";
+                else if (guiX > Screen.width - 55f) arrow = "▶";
+                else if (guiY < 75f) arrow = "▲";
+                else arrow = "▼";
+            }
+
+            YanyunUiTheme.EnsureInitialized();
+            string label = $"<color=#F6D98B>{arrow}</color>  {targetName}  <color=#8BE6D8>{dist:F0}m</color>";
+            GUI.Box(new Rect(clampedX - 96f, clampedY - 14f, 192f, 28f), label, YanyunUiTheme.PillLabelStyle);
+        }
+
+        private static string ComputeRelativeDirectionArrow(float camYaw, Vector3 toTarget)
+        {
+            Vector2 flat = new Vector2(toTarget.x, toTarget.z);
+            if (flat.sqrMagnitude < 0.01f) return "◎ 已抵达";
+            float targetYaw = Mathf.Atan2(flat.x, flat.y) * Mathf.Rad2Deg;
+            float delta = Mathf.DeltaAngle(camYaw, targetYaw);
+            if (Mathf.Abs(delta) <= 22.5f) return "↑ 正前方";
+            if (delta > 22.5f && delta <= 67.5f) return "↗ 右前方";
+            if (delta > 67.5f && delta <= 112.5f) return "→ 右侧";
+            if (delta > 112.5f && delta <= 157.5f) return "↘ 右后方";
+            if (delta < -22.5f && delta >= -67.5f) return "↖ 左前方";
+            if (delta < -67.5f && delta >= -112.5f) return "← 左侧";
+            if (delta < -112.5f && delta >= -157.5f) return "↙ 左后方";
+            return "↓ 后方";
         }
 
         private static string YawToCardinal(float yaw)

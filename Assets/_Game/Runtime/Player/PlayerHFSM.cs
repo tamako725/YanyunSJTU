@@ -133,10 +133,10 @@ namespace YanyunSJTU.Runtime
             waterExitGraceTimer = 0.45f;
         }
 
-        private void Awake()
+        private void EnsureRuntimeBindings()
         {
-            controller = GetComponent<CharacterController>();
-            mpb = new MaterialPropertyBlock();
+            if (controller == null) controller = GetComponent<CharacterController>();
+            if (mpb == null) mpb = new MaterialPropertyBlock();
 
             if (inputSource == null)
             {
@@ -151,6 +151,11 @@ namespace YanyunSJTU.Runtime
             {
                 cameraTransform = Camera.main.transform;
             }
+        }
+
+        private void Awake()
+        {
+            EnsureRuntimeBindings();
 
             CurrentStamina = config != null ? config.MaxStamina : 100f;
             lastSafePosition = transform.position;
@@ -159,14 +164,20 @@ namespace YanyunSJTU.Runtime
             if (attackArcVisual != null) attackArcVisual.SetActive(false);
         }
 
+        private void OnEnable()
+        {
+            EnsureRuntimeBindings();
+        }
+
         private void Update()
         {
             if (config == null) return;
+            EnsureRuntimeBindings();
 
             float dt = Mathf.Min(Time.deltaTime, 0.05f);
             PlayerInputFrame input = (NarrativeDirector.Instance != null && NarrativeDirector.Instance.IsModalBlockingInput)
                 ? default
-                : inputSource.SampleInput();
+                : (inputSource != null ? inputSource.SampleInput() : default);
 
             UpdateTimers(dt, input);
             ProbeGroundLayer();

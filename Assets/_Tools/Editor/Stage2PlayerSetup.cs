@@ -106,12 +106,33 @@ namespace YanyunSJTU.Editor
                 bodyRenderer = CreatePart(PrimitiveType.Capsule, "Fallback_Body", visualRoot.transform, new Vector3(0f, 0.95f, 0f), new Vector3(0.45f, 0.95f, 0.45f), matCape);
             }
 
-            // 弹反金环 & 轻击剑光弧
-            Renderer parryR = CreatePart(PrimitiveType.Cylinder, "FX_ParryRing", visualRoot.transform, new Vector3(0f, 1.0f, 0f), new Vector3(1.9f, 0.04f, 1.9f), matGold);
-            parryR.gameObject.SetActive(false);
+            // 精致宋韵武侠配饰：双肩鎏金披风扣、腰间玉带、鎏金带扣、翠玉佩与紫檀镶金剑鞘（大幅提升人物近景细节精度！）
+            Material matJade = CreateUrpMat(new Color(0.24f, 0.86f, 0.62f), 0.85f);
+            Material matCrimson = CreateUrpMat(new Color(0.76f, 0.16f, 0.14f), 0.45f);
+            CreatePart(PrimitiveType.Sphere, "Hero_CapeClaspL", visualRoot.transform, new Vector3(-0.15f, 1.38f, 0.08f), new Vector3(0.055f, 0.055f, 0.032f), matGold);
+            CreatePart(PrimitiveType.Sphere, "Hero_CapeClaspR", visualRoot.transform, new Vector3(0.15f, 1.38f, 0.08f), new Vector3(0.055f, 0.055f, 0.032f), matGold);
+            CreatePart(PrimitiveType.Cube, "Hero_ClaspChain", visualRoot.transform, new Vector3(0f, 1.36f, 0.095f), new Vector3(0.28f, 0.016f, 0.016f), matGold);
+            CreatePart(PrimitiveType.Cylinder, "Hero_JadeBelt", visualRoot.transform, new Vector3(0f, 0.98f, 0f), new Vector3(0.38f, 0.045f, 0.28f), matCape);
+            CreatePart(PrimitiveType.Cube, "Hero_BeltBuckle", visualRoot.transform, new Vector3(0f, 0.98f, 0.145f), new Vector3(0.085f, 0.068f, 0.025f), matGold);
+            CreatePart(PrimitiveType.Cylinder, "Hero_JadePendant", visualRoot.transform, new Vector3(-0.18f, 0.86f, 0.06f), new Vector3(0.075f, 0.015f, 0.075f), matJade, Quaternion.Euler(90f, 0f, 0f));
+            CreatePart(PrimitiveType.Cylinder, "Hero_PendantTassel", visualRoot.transform, new Vector3(-0.18f, 0.74f, 0.06f), new Vector3(0.024f, 0.085f, 0.024f), matCrimson);
+            // 左腰悬配精致紫檀镶金剑鞘 + 金鞘口 + 金鞘尾
+            CreatePart(PrimitiveType.Cube, "Hero_Scabbard", visualRoot.transform, new Vector3(-0.24f, 0.86f, -0.06f), new Vector3(0.045f, 0.055f, 0.88f), matCape, Quaternion.Euler(24f, 8f, 0f));
+            CreatePart(PrimitiveType.Cube, "Hero_ScabbardMouth", visualRoot.transform, new Vector3(-0.20f, 1.02f, 0.30f), new Vector3(0.056f, 0.066f, 0.09f), matGold, Quaternion.Euler(24f, 8f, 0f));
+            CreatePart(PrimitiveType.Cube, "Hero_ScabbardTip", visualRoot.transform, new Vector3(-0.28f, 0.68f, -0.44f), new Vector3(0.052f, 0.062f, 0.14f), matGold, Quaternion.Euler(24f, 8f, 0f));
 
-            Renderer atkR = CreatePart(PrimitiveType.Cube, "FX_LightAttackArc", visualRoot.transform, new Vector3(0f, 1.05f, 1.15f), new Vector3(1.8f, 0.08f, 0.85f), CreateUrpMat(new Color(0.68f, 0.94f, 1f)));
-            atkR.gameObject.SetActive(false);
+            // 立体 3D 弹反金环 & 3层月牙剑气刀光（彻底告别薄蓝片！）
+            GameObject parryGo = new GameObject("FX_ParryRing");
+            parryGo.transform.SetParent(visualRoot.transform, false);
+            parryGo.transform.localPosition = new Vector3(0f, 1.02f, 0f);
+            parryGo.AddComponent<SwordSlashVfxController>().Configure(SwordSlashVfxController.VfxKind.ParryBurst);
+            parryGo.SetActive(false);
+
+            GameObject atkGo = new GameObject("FX_LightAttackArc");
+            atkGo.transform.SetParent(visualRoot.transform, false);
+            atkGo.transform.localPosition = new Vector3(0f, 1.08f, 0.35f);
+            atkGo.AddComponent<SwordSlashVfxController>().Configure(SwordSlashVfxController.VfxKind.SwordSlash);
+            atkGo.SetActive(false);
 
             // 挂载组件
             player.AddComponent<KeyboardMouseInputSource>();
@@ -136,7 +157,7 @@ namespace YanyunSJTU.Editor
             mainCam.transform.position = SpawnPosition + new Vector3(0f, 3.2f, -6.2f);
             mainCam.transform.LookAt(SpawnPosition + Vector3.up * 1.5f);
 
-            hfsm.Configure(config, mainCam.transform, bodyRenderer, parryR.gameObject, atkR.gameObject);
+            hfsm.Configure(config, mainCam.transform, bodyRenderer, parryGo, atkGo);
             telemetry.Configure(hfsm);
 
             EditorUtility.SetDirty(player);

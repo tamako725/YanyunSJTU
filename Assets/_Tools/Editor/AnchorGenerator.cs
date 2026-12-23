@@ -108,26 +108,138 @@ namespace YanyunSJTU.Editor
             POIAnchor anchor = go.AddComponent<POIAnchor>();
             anchor.Configure(spec.Id, spec.DisplayName, spec.Type, spec.Zone, spec.Radius, GetGizmoColor(spec.Type), spec.Note, autoBotTarget: autoBotTarget);
 
-            // 为可拾取残卷与蹊跷添加发光悬浮视觉提示物（拾取后自动隐藏）
+            // 为可拾取残卷、古籍、玉简、桂花糕与蹊跷生成精致多部件 3D 工艺模型（彻底告别单块黄色方块！）
             if (spec.Type == POIType.Collectible || spec.Type == POIType.Oddity)
             {
-                GameObject beacon = GameObject.CreatePrimitive(spec.Type == POIType.Oddity ? PrimitiveType.Cylinder : PrimitiveType.Cube);
-                beacon.name = $"{spec.Id}_VisualBeacon";
-                beacon.transform.SetParent(go.transform, false);
-                beacon.transform.localPosition = new Vector3(0f, 0.75f, 0f);
-                beacon.transform.localScale = spec.Type == POIType.Oddity ? new Vector3(0.22f, 0.35f, 0.22f) : new Vector3(0.45f, 0.14f, 0.32f);
-                beacon.transform.localRotation = Quaternion.Euler(18f, 35f, 12f);
-                beacon.layer = 0;
-                Collider bc = beacon.GetComponent<Collider>();
-                if (bc != null) Object.DestroyImmediate(bc);
-                Shader urpLit = Shader.Find("Universal Render Pipeline/Lit");
-                Material m = new Material(urpLit != null ? urpLit : Shader.Find("Standard"));
-                Color c = GetGizmoColor(spec.Type);
-                m.SetColor("_BaseColor", c);
-                m.SetColor("_EmissionColor", c * 1.4f);
-                m.EnableKeyword("_EMISSION");
-                beacon.GetComponent<Renderer>().sharedMaterial = m;
+                BuildDetailedCollectibleVisual(go.transform, spec);
             }
+        }
+
+        private static void BuildDetailedCollectibleVisual(Transform parent, AnchorSpec spec)
+        {
+            GameObject beacon = new GameObject($"{spec.Id}_VisualBeacon");
+            beacon.transform.SetParent(parent, false);
+            beacon.transform.localPosition = new Vector3(0f, 0.72f, 0f);
+            beacon.transform.localRotation = Quaternion.Euler(14f, 32f, 8f);
+            beacon.layer = 0;
+
+            Material matPaper = CreatePropMat(new Color(0.96f, 0.92f, 0.80f), 0.15f, new Color(0.22f, 0.18f, 0.08f));
+            Material matIndigo = CreatePropMat(new Color(0.14f, 0.24f, 0.44f), 0.35f, new Color(0.04f, 0.08f, 0.16f));
+            Material matCrimson = CreatePropMat(new Color(0.72f, 0.14f, 0.14f), 0.40f, new Color(0.18f, 0.03f, 0.03f));
+            Material matWood = CreatePropMat(new Color(0.36f, 0.18f, 0.10f), 0.45f, Color.black);
+            Material matGold = CreatePropMat(new Color(0.98f, 0.80f, 0.28f), 0.86f, new Color(0.45f, 0.32f, 0.06f));
+            Material matJade = CreatePropMat(new Color(0.24f, 0.88f, 0.64f), 0.82f, new Color(0.12f, 0.55f, 0.38f));
+            Material matBamboo = CreatePropMat(new Color(0.76f, 0.82f, 0.42f), 0.38f, new Color(0.14f, 0.28f, 0.08f));
+
+            if (spec.Type == POIType.Oddity)
+            {
+                // 精致多片南洋竹简（7 枚弧形竹片 + 双道朱红编绳 + 翠绿灵气底环）
+                for (int i = -3; i <= 3; i++)
+                {
+                    float ang = i * 9f;
+                    float x = i * 0.055f;
+                    float z = -Mathf.Abs(i) * 0.012f;
+                    AddPropPart(PrimitiveType.Cube, $"Slip_{i + 3}", beacon.transform,
+                        new Vector3(x, 0f, z), new Vector3(0.046f, 0.44f, 0.014f), Quaternion.Euler(0f, ang, 0f), matBamboo);
+                }
+                AddPropPart(PrimitiveType.Cube, "Cord_Top", beacon.transform, new Vector3(0f, 0.13f, -0.01f), new Vector3(0.40f, 0.018f, 0.024f), Quaternion.identity, matCrimson);
+                AddPropPart(PrimitiveType.Cube, "Cord_Bot", beacon.transform, new Vector3(0f, -0.13f, -0.01f), new Vector3(0.40f, 0.018f, 0.024f), Quaternion.identity, matCrimson);
+                AddPropPart(PrimitiveType.Cylinder, "JadeHalo", beacon.transform, new Vector3(0f, -0.32f, 0f), new Vector3(0.48f, 0.012f, 0.48f), Quaternion.identity, matJade);
+            }
+            else if (spec.Id.Contains("Jade"))
+            {
+                // 精致早八玉简（温润翠玉圭身 + 尖顶 + 鎏金穿孔环 + 红丝绦流苏）
+                AddPropPart(PrimitiveType.Cube, "JadeBody", beacon.transform, Vector3.zero, new Vector3(0.18f, 0.46f, 0.036f), Quaternion.identity, matJade);
+                AddPropPart(PrimitiveType.Cube, "JadeTip", beacon.transform, new Vector3(0f, 0.25f, 0f), new Vector3(0.125f, 0.125f, 0.034f), Quaternion.Euler(0f, 0f, 45f), matJade);
+                AddPropPart(PrimitiveType.Cylinder, "GoldRing", beacon.transform, new Vector3(0f, 0.34f, 0f), new Vector3(0.07f, 0.018f, 0.07f), Quaternion.Euler(90f, 0f, 0f), matGold);
+                AddPropPart(PrimitiveType.Cylinder, "Tassel", beacon.transform, new Vector3(0f, -0.30f, 0f), new Vector3(0.045f, 0.12f, 0.045f), Quaternion.identity, matCrimson);
+                AddPropPart(PrimitiveType.Cube, "GoldTrimL", beacon.transform, new Vector3(-0.095f, 0f, 0f), new Vector3(0.016f, 0.46f, 0.042f), Quaternion.identity, matGold);
+                AddPropPart(PrimitiveType.Cube, "GoldTrimR", beacon.transform, new Vector3(0.095f, 0f, 0f), new Vector3(0.016f, 0.46f, 0.042f), Quaternion.identity, matGold);
+            }
+            else if (spec.Id.Contains("Cake"))
+            {
+                // 精致朱漆桂花糕点盘（白瓷碟 + 3块切块桂花糕 + 金黄桂花粒点缀）
+                beacon.transform.localPosition = new Vector3(0f, 1.38f, 0f);
+                beacon.transform.localRotation = Quaternion.identity;
+                Material matPlate = CreatePropMat(new Color(0.95f, 0.96f, 0.98f), 0.78f, Color.black);
+                Material matCake = CreatePropMat(new Color(0.95f, 0.84f, 0.56f), 0.25f, new Color(0.15f, 0.10f, 0.02f));
+                AddPropPart(PrimitiveType.Cylinder, "PorcelainPlate", beacon.transform, new Vector3(0f, -0.02f, 0f), new Vector3(0.46f, 0.025f, 0.46f), Quaternion.identity, matPlate);
+                Vector3[] cakeOffsets = { new Vector3(-0.08f, 0.04f, 0.05f), new Vector3(0.09f, 0.04f, 0.04f), new Vector3(0f, 0.04f, -0.08f) };
+                for (int i = 0; i < cakeOffsets.Length; i++)
+                {
+                    AddPropPart(PrimitiveType.Cube, $"Cake_{i}", beacon.transform, cakeOffsets[i], new Vector3(0.12f, 0.075f, 0.10f), Quaternion.Euler(0f, i * 28f, 0f), matCake);
+                    AddPropPart(PrimitiveType.Cube, $"OsmanthusTop_{i}", beacon.transform, cakeOffsets[i] + new Vector3(0f, 0.042f, 0f), new Vector3(0.09f, 0.014f, 0.07f), Quaternion.Euler(0f, i * 28f, 0f), matGold);
+                }
+            }
+            else
+            {
+                // 精致宋韵线装古籍 & 展卷（靛蓝/绛红封面 + 宣纸书页叠层 + 白色签条 + 鎏金包角 + 紫檀木卷轴杆与金轴头）
+                bool isScroll = spec.Id.Contains("01") || spec.Id.Contains("02");
+                if (isScroll)
+                {
+                    // 半展开宋韵宣纸卷轴
+                    AddPropPart(PrimitiveType.Cube, "ScrollPaper", beacon.transform, Vector3.zero, new Vector3(0.56f, 0.018f, 0.36f), Quaternion.identity, matPaper);
+                    AddPropPart(PrimitiveType.Cube, "ScrollBorderTop", beacon.transform, new Vector3(0f, 0.002f, 0.165f), new Vector3(0.56f, 0.020f, 0.036f), Quaternion.identity, matIndigo);
+                    AddPropPart(PrimitiveType.Cube, "ScrollBorderBot", beacon.transform, new Vector3(0f, 0.002f, -0.165f), new Vector3(0.56f, 0.020f, 0.036f), Quaternion.identity, matIndigo);
+                    // 左右紫檀木轴 + 鎏金轴头
+                    for (int side = -1; side <= 1; side += 2)
+                    {
+                        float rx = side * 0.285f;
+                        AddPropPart(PrimitiveType.Cylinder, $"Roller_{side}", beacon.transform, new Vector3(rx, 0.01f, 0f), new Vector3(0.055f, 0.22f, 0.055f), Quaternion.Euler(90f, 0f, 0f), matWood);
+                        AddPropPart(PrimitiveType.Cylinder, $"KnobTop_{side}", beacon.transform, new Vector3(rx, 0.01f, 0.235f), new Vector3(0.068f, 0.028f, 0.068f), Quaternion.Euler(90f, 0f, 0f), matGold);
+                        AddPropPart(PrimitiveType.Cylinder, $"KnobBot_{side}", beacon.transform, new Vector3(rx, 0.01f, -0.235f), new Vector3(0.068f, 0.028f, 0.068f), Quaternion.Euler(90f, 0f, 0f), matGold);
+                    }
+                    // 朱红丝绦束带 + 金光悬浮环
+                    AddPropPart(PrimitiveType.Cube, "RedRibbon", beacon.transform, new Vector3(0f, 0.014f, 0f), new Vector3(0.045f, 0.012f, 0.38f), Quaternion.identity, matCrimson);
+                    AddPropPart(PrimitiveType.Cylinder, "GoldHalo", beacon.transform, new Vector3(0f, -0.18f, 0f), new Vector3(0.54f, 0.010f, 0.54f), Quaternion.identity, matGold);
+                }
+                else
+                {
+                    // 精致线装古籍典册（上下靛蓝/绛红硬封 + 多层宣纸书页 + 书脊订线 + 白色竖签 + 鎏金包角）
+                    Material coverMat = spec.Id.Contains("Playbill") ? matCrimson : matIndigo;
+                    AddPropPart(PrimitiveType.Cube, "PagesCore", beacon.transform, Vector3.zero, new Vector3(0.36f, 0.075f, 0.48f), Quaternion.identity, matPaper);
+                    AddPropPart(PrimitiveType.Cube, "CoverTop", beacon.transform, new Vector3(-0.005f, 0.046f, 0f), new Vector3(0.38f, 0.016f, 0.50f), Quaternion.identity, coverMat);
+                    AddPropPart(PrimitiveType.Cube, "CoverBot", beacon.transform, new Vector3(-0.005f, -0.046f, 0f), new Vector3(0.38f, 0.016f, 0.50f), Quaternion.identity, coverMat);
+                    AddPropPart(PrimitiveType.Cube, "Spine", beacon.transform, new Vector3(-0.192f, 0f, 0f), new Vector3(0.024f, 0.108f, 0.50f), Quaternion.identity, coverMat);
+                    AddPropPart(PrimitiveType.Cube, "TitleSlip", beacon.transform, new Vector3(0.085f, 0.056f, 0.06f), new Vector3(0.085f, 0.006f, 0.28f), Quaternion.identity, matPaper);
+                    AddPropPart(PrimitiveType.Cube, "CornerTR", beacon.transform, new Vector3(0.165f, 0.052f, 0.225f), new Vector3(0.055f, 0.022f, 0.055f), Quaternion.identity, matGold);
+                    AddPropPart(PrimitiveType.Cube, "CornerBR", beacon.transform, new Vector3(0.165f, 0.052f, -0.225f), new Vector3(0.055f, 0.022f, 0.055f), Quaternion.identity, matGold);
+                    for (int s = 0; s < 4; s++)
+                    {
+                        float sz = -0.16f + s * 0.106f;
+                        AddPropPart(PrimitiveType.Cube, $"Stitch_{s}", beacon.transform, new Vector3(-0.155f, 0.056f, sz), new Vector3(0.055f, 0.008f, 0.012f), Quaternion.identity, matPaper);
+                    }
+                    AddPropPart(PrimitiveType.Cylinder, "GoldHalo", beacon.transform, new Vector3(0f, -0.16f, 0f), new Vector3(0.52f, 0.010f, 0.52f), Quaternion.identity, matGold);
+                }
+            }
+        }
+
+        private static void AddPropPart(PrimitiveType type, string name, Transform parent, Vector3 localPos, Vector3 localScale, Quaternion localRot, Material mat)
+        {
+            GameObject go = GameObject.CreatePrimitive(type);
+            go.name = name;
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = localPos;
+            go.transform.localScale = localScale;
+            go.transform.localRotation = localRot;
+            go.layer = 0;
+            Collider col = go.GetComponent<Collider>();
+            if (col != null) Object.DestroyImmediate(col);
+            go.GetComponent<Renderer>().sharedMaterial = mat;
+        }
+
+        private static Material CreatePropMat(Color baseCol, float smoothness, Color emission)
+        {
+            Shader urpLit = Shader.Find("Universal Render Pipeline/Lit");
+            Material m = new Material(urpLit != null ? urpLit : Shader.Find("Standard"));
+            m.SetColor("_BaseColor", baseCol);
+            m.SetFloat("_Smoothness", smoothness);
+            if (emission.maxColorComponent > 0.001f)
+            {
+                m.SetColor("_EmissionColor", emission);
+                m.EnableKeyword("_EMISSION");
+            }
+            return m;
         }
 
         private static Color GetGizmoColor(POIType type)

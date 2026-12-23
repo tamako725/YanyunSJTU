@@ -88,8 +88,17 @@ namespace YanyunSJTU.Editor
                                       (src.HasProperty("normalTexture") ? src.GetTexture("normalTexture") : null);
 
                     Material m = new Material(targetShader) { name = $"{src.name}_WuxiaCG" };
-                    if (mainTex != null) m.SetTexture("_BaseMap", mainTex);
-                    if (bumpTex != null) m.SetTexture("_BumpMap", bumpTex);
+                    if (mainTex != null)
+                    {
+                        mainTex.anisoLevel = 16;
+                        mainTex.filterMode = FilterMode.Trilinear;
+                        m.SetTexture("_BaseMap", mainTex);
+                    }
+                    if (bumpTex != null)
+                    {
+                        bumpTex.anisoLevel = 16;
+                        m.SetTexture("_BumpMap", bumpTex);
+                    }
 
                     string n = src.name;
                     bool isCutout = n.Contains("Hair") || n.Contains("HAIR") || n.Contains("Eyelash")
@@ -101,8 +110,8 @@ namespace YanyunSJTU.Editor
                     Color baseCol = Color.white;
                     if (isCloth)
                     {
-                        // 温和叠加宋韵服饰色调，保留原有高精布料褶皱与细节
-                        baseCol = Color.Lerp(Color.white, clothTint, 0.72f);
+                        // 轻柔叠加宋韵服饰色调（0.34），完整保留 VRoid 2K 原生高清纹理细节与衣褶层次
+                        baseCol = Color.Lerp(Color.white, clothTint, 0.34f);
                         baseCol.a = 1f;
                     }
 
@@ -110,15 +119,20 @@ namespace YanyunSJTU.Editor
                     if (m.HasProperty("_Cutoff")) m.SetFloat("_Cutoff", isCutout ? 0.36f : 0f);
                     if (m.HasProperty("_Smoothness"))
                     {
-                        m.SetFloat("_Smoothness", n.Contains("HAIR") ? 0.58f : (isSkinOrFace ? 0.22f : 0.38f));
+                        m.SetFloat("_Smoothness", n.Contains("HAIR") ? 0.68f : (isSkinOrFace ? 0.24f : 0.45f));
                     }
                     if (m.HasProperty("_RimStrength"))
                     {
-                        m.SetFloat("_RimStrength", isSkinOrFace ? 0.38f : 0.62f);
+                        m.SetFloat("_RimStrength", isSkinOrFace ? 0.42f : 0.72f);
                     }
                     if (m.HasProperty("_BumpScale"))
                     {
-                        m.SetFloat("_BumpScale", bumpTex != null ? 0.75f : 0f);
+                        m.SetFloat("_BumpScale", bumpTex != null ? 0.90f : 0f);
+                    }
+                    if (m.HasProperty("_OutlineWidth"))
+                    {
+                        // 五官/睫毛不描边，头发和服饰使用细腻 0.0020m 二次元轮廓描边
+                        m.SetFloat("_OutlineWidth", (isSkinOrFace || n.Contains("Eyelash") || n.Contains("Eyeline") || n.Contains("Brow")) ? 0.0005f : 0.0022f);
                     }
 
                     upgraded[i] = m;

@@ -15,8 +15,13 @@ namespace YanyunSJTU.Runtime
         public PlayerInputFrame SampleInput()
         {
             PlayerInputFrame frame = default;
+            if (GameMenuController.IsGameplayInputBlocked) return frame;
+
             Keyboard kb = Keyboard.current;
             Mouse mouse = Mouse.current;
+            bool pinning3D = GameMenuController.Is3DPinningActive;
+            bool freeCursor = GameMenuController.IsFreeCursorModifierHeld;
+            bool suppressCombatMouse = pinning3D || freeCursor;
 
             if (kb != null)
             {
@@ -29,9 +34,13 @@ namespace YanyunSJTU.Runtime
                 frame.SprintHeld = kb.leftShiftKey.isPressed || kb.rightShiftKey.isPressed;
                 frame.JumpPressed = kb.spaceKey.wasPressedThisFrame;
                 frame.JumpHeld = kb.spaceKey.isPressed;
-                frame.DodgePressed = kb.leftCtrlKey.wasPressedThisFrame || kb.cKey.wasPressedThisFrame;
-                frame.AttackPressed = kb.jKey.wasPressedThisFrame;
-                frame.ParryPressed = kb.qKey.wasPressedThisFrame || kb.fKey.wasPressedThisFrame;
+                if (!suppressCombatMouse)
+                {
+                    // Ctrl 专用于《燕云》式呼出自由光标与 Ctrl+左键打点；闪避使用 C / 右键
+                    frame.DodgePressed = kb.cKey.wasPressedThisFrame;
+                    frame.AttackPressed = kb.jKey.wasPressedThisFrame;
+                    frame.ParryPressed = kb.qKey.wasPressedThisFrame || kb.fKey.wasPressedThisFrame;
+                }
             }
 
             if (mouse != null)
@@ -42,10 +51,13 @@ namespace YanyunSJTU.Runtime
                 }
                 frame.ZoomDelta = mouse.scroll.ReadValue().y * scrollSensitivity;
 
-                if (mouse.rightButton.wasPressedThisFrame) frame.DodgePressed = true;
-                if (mouse.leftButton.wasPressedThisFrame && Cursor.lockState == CursorLockMode.Locked)
+                if (!suppressCombatMouse)
                 {
-                    frame.AttackPressed = true;
+                    if (mouse.rightButton.wasPressedThisFrame) frame.DodgePressed = true;
+                    if (mouse.leftButton.wasPressedThisFrame && Cursor.lockState == CursorLockMode.Locked)
+                    {
+                        frame.AttackPressed = true;
+                    }
                 }
             }
 

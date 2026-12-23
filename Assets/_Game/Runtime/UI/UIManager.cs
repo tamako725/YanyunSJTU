@@ -64,10 +64,11 @@ namespace YanyunSJTU.Runtime
             }
             Instance = this;
 
-            DefaultFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            DefaultFont = Font.CreateDynamicFontFromOSFont(
+                new[] { "Microsoft YaHei", "Microsoft YaHei UI", "PingFang SC", "SimHei", "Arial" }, 28);
             if (DefaultFont == null)
             {
-                DefaultFont = Font.CreateDynamicFontFromOSFont(new[] { "Microsoft YaHei", "SimHei", "Arial" }, 18);
+                DefaultFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             }
 
             StaticCanvas = CreateLayerCanvas("Canvas_HUD_Static", 10, withRaycaster: false);
@@ -119,46 +120,46 @@ namespace YanyunSJTU.Runtime
 
         private void BuildSharedDynamicWidgets()
         {
-            // 底部居中交互提示条 [E] 交互：xxx
+            // 底部居中交互提示条 [E] 交互：xxx（高对比大号醒目字体）
             interactPromptGo = CreatePanel(
                 DynamicCanvas.transform,
                 "InteractPrompt",
                 new Vector2(0.5f, 0f),
                 new Vector2(0.5f, 0f),
-                new Vector2(0f, 118f),
-                new Vector2(390f, 44f),
-                new Color(0.06f, 0.08f, 0.11f, 0.86f),
-                new Color(0.86f, 0.72f, 0.38f, 0.95f));
+                new Vector2(0f, 126f),
+                new Vector2(540f, 60f),
+                new Color(0.04f, 0.06f, 0.09f, 0.92f),
+                new Color(0.95f, 0.80f, 0.42f, 0.98f));
             interactPromptText = CreateText(
                 interactPromptGo.transform,
                 "PromptLabel",
                 string.Empty,
-                20,
+                26,
                 FontStyle.Bold,
                 TextAnchor.MiddleCenter,
-                new Color(1.0f, 0.90f, 0.56f, 1f));
-            StretchFull(interactPromptText.rectTransform);
+                new Color(1.0f, 0.93f, 0.56f, 1f));
+            StretchFull(interactPromptText.rectTransform, 14f, 4f);
             interactPromptGo.SetActive(false);
 
-            // 底部居中剧情/系统横幅 Toast
+            // 底部居中剧情/系统横幅 Toast（高对比大号醒目字体）
             toastGo = CreatePanel(
                 DynamicCanvas.transform,
                 "ToastBanner",
                 new Vector2(0.5f, 0f),
                 new Vector2(0.5f, 0f),
-                new Vector2(0f, 178f),
-                new Vector2(780f, 52f),
-                new Color(0.05f, 0.07f, 0.10f, 0.88f),
-                new Color(0.86f, 0.72f, 0.38f, 0.95f));
+                new Vector2(0f, 198f),
+                new Vector2(960f, 68f),
+                new Color(0.04f, 0.06f, 0.09f, 0.92f),
+                new Color(0.95f, 0.80f, 0.42f, 0.98f));
             toastText = CreateText(
                 toastGo.transform,
                 "ToastLabel",
                 string.Empty,
-                20,
+                24,
                 FontStyle.Bold,
                 TextAnchor.MiddleCenter,
-                new Color(0.98f, 0.94f, 0.82f, 1f));
-            StretchFull(toastText.rectTransform, 14f, 6f);
+                new Color(1.0f, 0.96f, 0.86f, 1f));
+            StretchFull(toastText.rectTransform, 18f, 8f);
             toastGo.SetActive(false);
         }
 
@@ -279,6 +280,15 @@ namespace YanyunSJTU.Runtime
             txt.raycastTarget = false;
             txt.horizontalOverflow = HorizontalWrapMode.Wrap;
             txt.verticalOverflow = VerticalWrapMode.Overflow;
+
+            // 统一增加高对比度深墨描边与投影，确保任何光照/背景下文字都清晰锐利
+            Outline textOutline = go.AddComponent<Outline>();
+            textOutline.effectColor = new Color(0.02f, 0.03f, 0.05f, 0.92f);
+            textOutline.effectDistance = new Vector2(1.4f, -1.4f);
+
+            Shadow textShadow = go.AddComponent<Shadow>();
+            textShadow.effectColor = new Color(0f, 0f, 0f, 0.80f);
+            textShadow.effectDistance = new Vector2(2f, -2f);
             return txt;
         }
 

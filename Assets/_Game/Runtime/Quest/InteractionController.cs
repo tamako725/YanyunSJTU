@@ -37,6 +37,18 @@ namespace YanyunSJTU.Runtime
                 NearestAnchor = null;
                 return;
             }
+            // Trigger callbacks can be missed when an anchor has child colliders or its
+            // trigger setup is incomplete. Reconcile the candidate list from the live scene
+            // so nearby POIs remain interactable with E even without OnTriggerEnter.
+            nearbyAnchors.Clear();
+            POIAnchor[] sceneAnchors = FindObjectsOfType<POIAnchor>();
+            for (int i = 0; i < sceneAnchors.Length; i++)
+            {
+                if (sceneAnchors[i] != null)
+                {
+                    nearbyAnchors.Add(sceneAnchors[i]);
+                }
+            }
             NearestAnchor = FindClosestValidAnchor();
             if (NearestAnchor != null && Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame)
             {

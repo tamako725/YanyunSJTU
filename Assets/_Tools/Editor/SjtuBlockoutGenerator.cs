@@ -428,9 +428,22 @@ namespace YanyunSJTU.Editor
             // 2. 界碑·饮水思源
             Vector3 boundaryPos = ToWorld(SiyuanGateX, 2f, 48f);
             Transform boundaryStele = CreateGroup(westZone, "Boundary_Nanyang_Mesh", boundaryPos);
+            // 南洋界碑专属几何：圆形叠级基座、收分碑身、出挑肩部、双侧立柱与层叠碑冠。
             CreateDecorCylinder(boundaryStele, "Boundary_CirclePaving", boundaryPos + new Vector3(0f, 0.04f, 0f), radius: 5.5f, height: 0.06f, palette.WhiteStone);
-            CreateBoxFromBottom(boundaryStele, "Stele_Base", boundaryPos, new Vector3(2.4f, 0.6f, 2.4f), interactableLayer, palette.WhiteStone);
-            CreateBoxFromBottom(boundaryStele, "Stele_Body", boundaryPos + new Vector3(0f, 0.6f, 0f), new Vector3(1.1f, 3.4f, 0.55f), interactableLayer, palette.WhiteStone);
+            CreateDecorCylinder(boundaryStele, "Stele_Round_Foot", boundaryPos + new Vector3(0f, 0.06f, 0f), radius: 1.38f, height: 0.16f, palette.WhiteStone);
+            CreateBoxFromBottom(boundaryStele, "Stele_Square_Plinth", boundaryPos + new Vector3(0f, 0.18f, 0f), new Vector3(2.5f, 0.46f, 1.32f), interactableLayer, palette.WhiteStone);
+            CreateBoxFromBottom(boundaryStele, "Stele_Base_Moulding", boundaryPos + new Vector3(0f, 0.64f, 0f), new Vector3(1.8f, 0.22f, 0.98f), interactableLayer, palette.WhiteStone);
+            CreateBoxFromBottom(boundaryStele, "Stele_Body_Lower", boundaryPos + new Vector3(0f, 0.86f, 0f), new Vector3(1.46f, 1.45f, 0.72f), interactableLayer, palette.WhiteStone);
+            CreateBoxFromBottom(boundaryStele, "Stele_Body_Shoulder", boundaryPos + new Vector3(0f, 2.31f, 0f), new Vector3(1.68f, 0.30f, 0.82f), interactableLayer, palette.WhiteStone);
+            CreateBoxFromBottom(boundaryStele, "Stele_Body_Upper", boundaryPos + new Vector3(0f, 2.61f, 0f), new Vector3(1.24f, 1.28f, 0.62f), interactableLayer, palette.WhiteStone);
+            CreateBoxFromBottom(boundaryStele, "Stele_Neck_Moulding", boundaryPos + new Vector3(0f, 3.89f, 0f), new Vector3(1.52f, 0.24f, 0.78f), interactableLayer, palette.WhiteStone);
+            CreateBoxFromBottom(boundaryStele, "Stele_Crown_Lower", boundaryPos + new Vector3(0f, 4.13f, 0f), new Vector3(1.84f, 0.24f, 0.92f), interactableLayer, palette.WhiteStone);
+            CreateBoxFromBottom(boundaryStele, "Stele_Crown_Upper", boundaryPos + new Vector3(0f, 4.37f, 0f), new Vector3(1.48f, 0.22f, 0.76f), interactableLayer, palette.WhiteStone);
+            CreateDecorCylinder(boundaryStele, "Stele_Crown_Finial", boundaryPos + new Vector3(0f, 4.59f, 0f), radius: 0.24f, height: 0.30f, palette.WhiteStone);
+            CreateBoxFromBottom(boundaryStele, "Stele_Pillar_Left", boundaryPos + new Vector3(-1.02f, 0.30f, 0f), new Vector3(0.24f, 3.78f, 0.34f), interactableLayer, palette.WhiteStone);
+            CreateBoxFromBottom(boundaryStele, "Stele_Pillar_Right", boundaryPos + new Vector3(1.02f, 0.30f, 0f), new Vector3(0.24f, 3.78f, 0.34f), interactableLayer, palette.WhiteStone);
+            CreateBoxFromBottom(boundaryStele, "Stele_Pillar_Left_Cap", boundaryPos + new Vector3(-1.02f, 4.08f, 0f), new Vector3(0.40f, 0.22f, 0.48f), interactableLayer, palette.WhiteStone);
+            CreateBoxFromBottom(boundaryStele, "Stele_Pillar_Right_Cap", boundaryPos + new Vector3(1.02f, 4.08f, 0f), new Vector3(0.40f, 0.22f, 0.48f), interactableLayer, palette.WhiteStone);
             CreateSignboard(boundaryStele, "Sign_Boundary", "饮水思源 · 界碑", boundaryPos + new Vector3(0f, 5.2f, 0f), Quaternion.identity, 0.46f, new Color(0.15f, 0.88f, 1f));
 
             // 3. 碎裂选课碑 & 食盒·桂花糕 & 西侧古松 (Oddity_01)
@@ -590,21 +603,71 @@ namespace YanyunSJTU.Editor
             // 天台入口封印门
             CreateBoxFromBottom(mainLib, "Seal_Rooftop_Barrier", new Vector3(libCenter.x, 18f, libCenter.z - 11.4f), new Vector3(7f, 4.8f, 0.6f), interactableLayer, palette.Seal);
 
-            // 思源古钟亭（屋顶北侧）
+            // 思源古钟亭（屋顶北侧：精细多部件青铜古钟 + 蒲牢钟钮 + 莲瓣乳钉箍带 + 悬吊撞钟巨杵 + 白石柱础红漆梁架）
             Vector3 bellCenter = new Vector3(libCenter.x, 18f, libCenter.z + 8.5f);
             Transform bellPav = CreateGroup(mainLib, "Siyuan_BellPavilion", bellCenter);
-            Vector2[] bellPillars = { new Vector2(-1.8f, -1.8f), new Vector2(1.8f, -1.8f), new Vector2(-1.8f, 1.8f), new Vector2(1.8f, 1.8f) };
+            // 亭台白石基座
+            CreateDecorBoxFromBottom(bellPav, "Bell_PlinthBase", bellCenter, new Vector3(5.6f, 0.28f, 5.6f), palette.WhiteStone);
+            Vector2[] bellPillars = { new Vector2(-1.9f, -1.9f), new Vector2(1.9f, -1.9f), new Vector2(-1.9f, 1.9f), new Vector2(1.9f, 1.9f) };
             for (int i = 0; i < bellPillars.Length; i++)
             {
-                Vector3 p = new Vector3(bellCenter.x + bellPillars[i].x, 18f, bellCenter.z + bellPillars[i].y);
-                CreateBoxFromBottom(bellPav, $"Bell_Pillar_{i + 1}", p, new Vector3(0.4f, 4.2f, 0.4f), groundLayer, palette.Crimson);
+                Vector3 p = new Vector3(bellCenter.x + bellPillars[i].x, 18.28f, bellCenter.z + bellPillars[i].y);
+                CreateDecorBoxFromBottom(bellPav, $"Bell_PillarBase_{i + 1}", p, new Vector3(0.68f, 0.36f, 0.68f), palette.WhiteStone);
+                CreateDecorCylinder(bellPav, $"Bell_Pillar_{i + 1}", p + new Vector3(0f, 2.0f, 0f), 0.22f, 3.95f, palette.Crimson);
+                CreateBoxFromBottom(bellPav, $"Bell_PillarCol_{i + 1}", p, new Vector3(0.44f, 4.0f, 0.44f), groundLayer, palette.Crimson);
             }
-            GameObject bellCol = CreateBoxFromBottom(bellPav, "Siyuan_BronzeBell", new Vector3(bellCenter.x, 19.2f, bellCenter.z), new Vector3(1.8f, 2.2f, 1.8f), interactableLayer, palette.Gold);
+            // 四面额枋 + 居中粗壮悬钟横梁
+            CreateDecorBox(bellPav, "Bell_BeamN", new Vector3(bellCenter.x, 22.0f, bellCenter.z + 1.9f), new Vector3(4.2f, 0.34f, 0.30f), palette.Crimson);
+            CreateDecorBox(bellPav, "Bell_BeamS", new Vector3(bellCenter.x, 22.0f, bellCenter.z - 1.9f), new Vector3(4.2f, 0.34f, 0.30f), palette.Crimson);
+            CreateDecorBox(bellPav, "Bell_BeamW", new Vector3(bellCenter.x - 1.9f, 22.0f, bellCenter.z), new Vector3(0.30f, 0.34f, 4.2f), palette.Crimson);
+            CreateDecorBox(bellPav, "Bell_BeamE", new Vector3(bellCenter.x + 1.9f, 22.0f, bellCenter.z), new Vector3(0.30f, 0.34f, 4.2f), palette.Crimson);
+            CreateDecorBox(bellPav, "Bell_HangerBeam", new Vector3(bellCenter.x, 21.85f, bellCenter.z), new Vector3(4.0f, 0.38f, 0.38f), palette.Wood);
+
+            // 交互触发碰撞体（不可见）
+            GameObject bellCol = CreateBoxFromBottom(bellPav, "Siyuan_BronzeBell", new Vector3(bellCenter.x, 19.1f, bellCenter.z), new Vector3(2.0f, 2.5f, 2.0f), interactableLayer, palette.Gold);
             if (bellCol.TryGetComponent(out MeshRenderer mr)) mr.enabled = false;
-            CreateDecorCylinder(bellPav, "BronzeBell_Body", new Vector3(bellCenter.x, 20.3f, bellCenter.z), 0.9f, 1.9f, palette.Gold);
-            CreateBoxFromBottom(bellPav, "Bell_Roof", new Vector3(bellCenter.x, 22.2f, bellCenter.z), new Vector3(5.2f, 0.4f, 5.2f), roofLayer, palette.Roof);
+
+            // 精细多层 3D 青铜古钟本体（上敛下张 7 级收分弧身 + 蒲牢龙钮 + 3 道鎏金箍带 + 16 枚凸起青铜乳钉 + 莲花口钟裙）
+            Transform bellVis = CreateGroup(bellPav, "BronzeBell_DetailedMesh", new Vector3(bellCenter.x, 19.1f, bellCenter.z));
+            // 悬钟铁钩与双龙蒲牢钮
+            CreateDecorCylinder(bellVis, "Bell_HangerRod", new Vector3(bellCenter.x, 21.55f, bellCenter.z), 0.08f, 0.60f, palette.Wood);
+            CreateDecorBox(bellVis, "Bell_DragonLoop", new Vector3(bellCenter.x, 21.25f, bellCenter.z), new Vector3(0.52f, 0.28f, 0.20f), palette.Gold);
+            CreateDecorSphere(bellVis, "Bell_CrownDome", new Vector3(bellCenter.x, 21.02f, bellCenter.z), 0.96f, palette.Gold);
+            // 6 级渐宽青铜钟身（模拟真实抛物线收分钟壁）
+            float[] tierY = { 20.82f, 20.54f, 20.24f, 19.94f, 19.64f, 19.34f };
+            float[] tierR = { 0.54f, 0.62f, 0.70f, 0.78f, 0.88f, 1.00f };
+            for (int t = 0; t < tierY.Length; t++)
+            {
+                CreateDecorCylinder(bellVis, $"Bell_BodyTier_{t}", new Vector3(bellCenter.x, tierY[t], bellCenter.z), tierR[t], 0.32f, palette.Gold);
+            }
+            // 3 道凸起鎏金篆文箍带 + 16 枚凸起青铜乳钉
+            float[] bandY = { 20.68f, 20.10f, 19.48f };
+            float[] bandR = { 0.60f, 0.76f, 0.96f };
+            for (int bIdx = 0; bIdx < bandY.Length; bIdx++)
+            {
+                CreateDecorCylinder(bellVis, $"Bell_Band_{bIdx}", new Vector3(bellCenter.x, bandY[bIdx], bellCenter.z), bandR[bIdx], 0.09f, palette.Wood);
+            }
+            for (int n = 0; n < 12; n++)
+            {
+                float rad = (n * 30f) * Mathf.Deg2Rad;
+                Vector3 bossPos = new Vector3(bellCenter.x + Mathf.Cos(rad) * 0.71f, 20.32f, bellCenter.z + Mathf.Sin(rad) * 0.71f);
+                CreateDecorSphere(bellVis, $"Bell_Boss_{n}", bossPos, 0.11f, palette.Gold);
+            }
+            // 莲花口钟裙底沿 + 内腔暗影
+            CreateDecorCylinder(bellVis, "Bell_SkirtLip", new Vector3(bellCenter.x, 19.16f, bellCenter.z), 1.08f, 0.14f, palette.Gold);
+            CreateDecorCylinder(bellVis, "Bell_InnerHollow", new Vector3(bellCenter.x, 19.12f, bellCenter.z), 0.86f, 0.10f, palette.Wood);
+
+            // 悬吊红木撞钟巨杵（配铜包头 + 双悬索）
+            GameObject striker = CreateDecorCylinder(bellPav, "Bell_StrikerLog", new Vector3(bellCenter.x, 19.75f, bellCenter.z - 1.95f), 0.14f, 1.95f, palette.Crimson);
+            striker.transform.rotation = Quaternion.Euler(90f, 0f, 0f);
+            CreateDecorSphere(bellPav, "Bell_StrikerHead", new Vector3(bellCenter.x, 19.75f, bellCenter.z - 0.98f), 0.30f, palette.Gold);
+            CreateDecorCylinder(bellPav, "Bell_StrikerRope1", new Vector3(bellCenter.x, 20.85f, bellCenter.z - 1.45f), 0.025f, 2.2f, palette.Wood);
+            CreateDecorCylinder(bellPav, "Bell_StrikerRope2", new Vector3(bellCenter.x, 20.85f, bellCenter.z - 2.35f), 0.025f, 2.2f, palette.Wood);
+
+            CreateBoxFromBottom(bellPav, "Bell_Roof", new Vector3(bellCenter.x, 22.2f, bellCenter.z), new Vector3(5.4f, 0.4f, 5.4f), roofLayer, palette.Roof);
             CreateCustomMeshDecor(bellPav, "Bell_SongCurvedRoof", "Assets/_Game/Art/Models/Mesh_SongPavilionRoof.obj",
-                new Vector3(bellCenter.x, 22.4f, bellCenter.z), new Vector3(3.3f, 2.4f, 3.3f), palette.Roof);
+                new Vector3(bellCenter.x, 22.4f, bellCenter.z), new Vector3(3.4f, 2.5f, 3.4f), palette.Roof);
+            CreateDecorSphere(bellPav, "Bell_RoofFinial", new Vector3(bellCenter.x, 25.05f, bellCenter.z), 0.42f, palette.Gold);
             CreateSignboard(mainLib, "Sign_MainLibrary", "图书馆主馆（图书信息楼 · 新图）", new Vector3(libCenter.x, 26.8f, libCenter.z), Quaternion.identity, 0.72f, new Color(1f, 0.94f, 0.72f));
 
             // 轻功攀爬挑台（每垂直高差 3.0m）
@@ -665,42 +728,105 @@ namespace YanyunSJTU.Editor
             BlockoutPalette palette,
             bool addRoof = true)
         {
-            // v3.0 宏伟建筑/人物比：将常规建筑高度整体拔高 1.32x（约 17m-23m），凸显侠客漫步宏伟高校的史诗比例
+            // v4.0 高精写实建筑建模：实体主体 + 两级花岗岩勒脚 + 多级入口石阶 + 四面 3D 竖向壁柱 + 层间石材腰线 + 四面 2K 窗幕 + 门廊柱础柱头 + 飞檐正脊
             size = new Vector3(size.x, size.y * 1.32f, size.z);
             Transform b = CreateGroup(parent, name, bottomCenter);
+
             // 1. 实体主体（BoxCollider Layer=Ground，杜绝穿楼）
             CreateBoxFromBottom(b, $"{name}_Body", bottomCenter, size, groundLayer, wallMat);
-            // 2. 宽大花岗岩台基 + 南侧入口门廊雨棚与 4 根古典立柱 + 入口台阶
-            CreateDecorBoxFromBottom(b, $"{name}_Plinth", bottomCenter, new Vector3(size.x + 1.0f, 1.3f, size.z + 1.0f), palette.WhiteStone);
-            float porchW = Mathf.Min(size.x * 0.42f, 12f);
+
+            // 2. 两级花岗岩勒脚台基 + 南侧入口 3 级石阶 + 门廊雨棚与 4 根古典柱（配柱础+柱头）
+            CreateDecorBoxFromBottom(b, $"{name}_PlinthLower", bottomCenter, new Vector3(size.x + 1.4f, 0.65f, size.z + 1.4f), palette.WhiteStone);
+            CreateDecorBoxFromBottom(b, $"{name}_PlinthUpper", bottomCenter + new Vector3(0f, 0.65f, 0f), new Vector3(size.x + 0.85f, 0.70f, size.z + 0.85f), palette.WhiteStone);
+
+            float porchW = Mathf.Clamp(size.x * 0.42f, 6.5f, 13.5f);
             float frontZ = bottomCenter.z - size.z * 0.5f;
-            CreateDecorBoxFromBottom(b, $"{name}_PorchCanopy", new Vector3(bottomCenter.x, bottomCenter.y + 4.4f, frontZ - 1.4f), new Vector3(porchW, 0.55f, 2.8f), palette.WhiteStone);
+            for (int st = 0; st < 3; st++)
+            {
+                float stepH = 0.24f * (3 - st);
+                float stepD = 1.2f + st * 0.65f;
+                CreateDecorBoxFromBottom(b, $"{name}_PorchStep_{st}",
+                    new Vector3(bottomCenter.x, bottomCenter.y, frontZ - 1.4f - st * 0.65f),
+                    new Vector3(porchW + 0.6f + st * 0.5f, stepH, stepD), palette.WhiteStone);
+            }
+            // 门廊重檐雨棚 + 山花压顶
+            CreateDecorBoxFromBottom(b, $"{name}_PorchCanopy", new Vector3(bottomCenter.x, bottomCenter.y + 4.5f, frontZ - 1.55f), new Vector3(porchW + 0.8f, 0.58f, 3.1f), palette.WhiteStone);
+            CreateDecorBoxFromBottom(b, $"{name}_PorchTrim", new Vector3(bottomCenter.x, bottomCenter.y + 5.08f, frontZ - 1.55f), new Vector3(porchW + 1.3f, 0.28f, 3.5f), palette.Roof);
             for (int i = 0; i < 4; i++)
             {
                 float t = i / 3f;
                 float px = bottomCenter.x + Mathf.Lerp(-porchW * 0.42f, porchW * 0.42f, t);
-                CreateDecorCylinder(b, $"{name}_PorchCol_{i}", new Vector3(px, bottomCenter.y + 2.2f, frontZ - 2.3f), 0.28f, 4.4f, palette.WhiteStone);
+                float pz = frontZ - 2.55f;
+                CreateDecorBoxFromBottom(b, $"{name}_PorchColBase_{i}", new Vector3(px, bottomCenter.y + 0.65f, pz), new Vector3(0.76f, 0.42f, 0.76f), palette.WhiteStone);
+                CreateDecorCylinder(b, $"{name}_PorchCol_{i}", new Vector3(px, bottomCenter.y + 2.65f, pz), 0.28f, 3.65f, palette.WhiteStone);
+                CreateDecorBoxFromBottom(b, $"{name}_PorchColCap_{i}", new Vector3(px, bottomCenter.y + 4.22f, pz), new Vector3(0.82f, 0.30f, 0.82f), palette.WhiteStone);
             }
-            // 3. 四面立面窗幕 + 檐口腰线
-            float midY = bottomCenter.y + size.y * 0.54f;
-            CreateDecorBox(b, $"{name}_GlassS", new Vector3(bottomCenter.x, midY, frontZ - 0.06f), new Vector3(size.x - 2.2f, size.y * 0.68f, 0.12f), palette.Glass);
-            CreateDecorBox(b, $"{name}_GlassN", new Vector3(bottomCenter.x, midY, bottomCenter.z + size.z * 0.5f + 0.06f), new Vector3(size.x - 2.2f, size.y * 0.68f, 0.12f), palette.Glass);
-            CreateDecorBox(b, $"{name}_Cornice", new Vector3(bottomCenter.x, bottomCenter.y + size.y * 0.96f, bottomCenter.z), new Vector3(size.x + 1.2f, 0.55f, size.z + 1.2f), palette.WhiteStone);
 
-            // 4. 挑出飞檐 + 宋韵举折双坡青瓦屋顶
+            // 3. 四面立面 2K 高清窗幕（南北 + 东西全覆盖）
+            float midY = bottomCenter.y + size.y * 0.54f;
+            float winH = size.y * 0.70f;
+            CreateDecorBox(b, $"{name}_GlassS", new Vector3(bottomCenter.x, midY, frontZ - 0.08f), new Vector3(size.x - 2.4f, winH, 0.14f), palette.Glass);
+            CreateDecorBox(b, $"{name}_GlassN", new Vector3(bottomCenter.x, midY, bottomCenter.z + size.z * 0.5f + 0.08f), new Vector3(size.x - 2.4f, winH, 0.14f), palette.Glass);
+            if (size.z >= 9f)
+            {
+                CreateDecorBox(b, $"{name}_GlassW", new Vector3(bottomCenter.x - size.x * 0.5f - 0.08f, midY, bottomCenter.z), new Vector3(0.14f, winH, size.z - 2.4f), palette.Glass);
+                CreateDecorBox(b, $"{name}_GlassE", new Vector3(bottomCenter.x + size.x * 0.5f + 0.08f, midY, bottomCenter.z), new Vector3(0.14f, winH, size.z - 2.4f), palette.Glass);
+            }
+
+            // 4. 真实 3D 层间花岗岩腰线（每 4.6m 一层，立体勾勒建筑楼层感）
+            int floorBands = Mathf.Clamp(Mathf.FloorToInt(size.y / 4.6f), 2, 5);
+            for (int f = 1; f < floorBands; f++)
+            {
+                float bandY = bottomCenter.y + (size.y * f) / floorBands;
+                CreateDecorBox(b, $"{name}_Belt_{f}", new Vector3(bottomCenter.x, bandY, bottomCenter.z),
+                    new Vector3(size.x + 0.52f, 0.34f, size.z + 0.52f), palette.WhiteStone);
+            }
+
+            // 5. 四面 3D 实体竖向壁柱（Pilasters，打破大平面盒子感）
+            int pilasterCountX = Mathf.Clamp(Mathf.RoundToInt(size.x / 6.2f), 3, 9);
+            for (int i = 0; i < pilasterCountX; i++)
+            {
+                float t = pilasterCountX > 1 ? (float)i / (pilasterCountX - 1) : 0.5f;
+                float px = bottomCenter.x + Mathf.Lerp(-size.x * 0.5f + 0.45f, size.x * 0.5f - 0.45f, t);
+                CreateDecorBoxFromBottom(b, $"{name}_PilS_{i}", new Vector3(px, bottomCenter.y + 1.25f, frontZ - 0.18f), new Vector3(0.68f, size.y - 1.6f, 0.42f), palette.WhiteStone);
+                CreateDecorBoxFromBottom(b, $"{name}_PilN_{i}", new Vector3(px, bottomCenter.y + 1.25f, bottomCenter.z + size.z * 0.5f + 0.18f), new Vector3(0.68f, size.y - 1.6f, 0.42f), palette.WhiteStone);
+            }
+            int pilasterCountZ = Mathf.Clamp(Mathf.RoundToInt(size.z / 6.8f), 2, 6);
+            for (int i = 0; i < pilasterCountZ; i++)
+            {
+                float t = pilasterCountZ > 1 ? (float)i / (pilasterCountZ - 1) : 0.5f;
+                float pz = bottomCenter.z + Mathf.Lerp(-size.z * 0.5f + 0.45f, size.z * 0.5f - 0.45f, t);
+                CreateDecorBoxFromBottom(b, $"{name}_PilW_{i}", new Vector3(bottomCenter.x - size.x * 0.5f - 0.18f, bottomCenter.y + 1.25f, pz), new Vector3(0.42f, size.y - 1.6f, 0.68f), palette.WhiteStone);
+                CreateDecorBoxFromBottom(b, $"{name}_PilE_{i}", new Vector3(bottomCenter.x + size.x * 0.5f + 0.18f, bottomCenter.y + 1.25f, pz), new Vector3(0.42f, size.y - 1.6f, 0.68f), palette.WhiteStone);
+            }
+
+            // 6. 顶部双层古典檐口压顶（Cornice）
+            CreateDecorBox(b, $"{name}_CorniceLower", new Vector3(bottomCenter.x, bottomCenter.y + size.y * 0.95f, bottomCenter.z), new Vector3(size.x + 1.0f, 0.42f, size.z + 1.0f), palette.WhiteStone);
+            CreateDecorBox(b, $"{name}_CorniceUpper", new Vector3(bottomCenter.x, bottomCenter.y + size.y * 0.985f, bottomCenter.z), new Vector3(size.x + 1.6f, 0.36f, size.z + 1.6f), palette.WhiteStone);
+
+            // 7. 挑出飞檐 + 宋韵举折双坡青瓦屋顶 + 鎏金正脊
             if (addRoof)
             {
-                CreateDecorBoxFromBottom(b, $"{name}_RoofEave", bottomCenter + new Vector3(0f, size.y, 0f), new Vector3(size.x + 2.2f, 0.45f, size.z + 2.2f), palette.Roof);
+                CreateDecorBoxFromBottom(b, $"{name}_RoofEave", bottomCenter + new Vector3(0f, size.y, 0f), new Vector3(size.x + 2.4f, 0.48f, size.z + 2.4f), palette.Roof);
                 CreateCustomMeshDecor(b, $"{name}_CurvedGableRoof", "Assets/_Game/Art/Models/Mesh_GableRoof.obj",
-                    bottomCenter + new Vector3(0f, size.y + 0.40f, 0f), new Vector3(size.x + 1.8f, 4.8f, size.z + 1.8f), palette.Roof);
+                    bottomCenter + new Vector3(0f, size.y + 0.42f, 0f), new Vector3(size.x + 2.0f, 5.0f, size.z + 2.0f), palette.Roof);
+                CreateDecorBoxFromBottom(b, $"{name}_GoldRidge", bottomCenter + new Vector3(0f, size.y + 5.25f, 0f), new Vector3(size.x + 1.2f, 0.42f, 0.55f), palette.Gold);
             }
         }
 
         private static void BuildCampusLamp(Transform parent, string name, Vector3 bottomPos, BlockoutPalette palette)
         {
+            // 优先使用 PolyHaven 2K 真实高精度复古街灯 FBX，告别低模火柴棍！
+            if (SpawnNatureProp(parent, name, "Assets/_Game/Art/Nature/street_lamp_01/street_lamp_01_2k.fbx", bottomPos, 1.22f, 0f))
+            {
+                return;
+            }
             Transform lamp = CreateGroup(parent, name, bottomPos);
-            CreateDecorCylinder(lamp, "Pole", bottomPos + new Vector3(0f, 2.3f, 0f), 0.12f, 4.6f, palette.Wood);
-            CreateDecorBox(lamp, "Lantern", bottomPos + new Vector3(0f, 4.7f, 0f), new Vector3(0.45f, 0.55f, 0.45f), palette.Gold);
+            CreateDecorBoxFromBottom(lamp, "Plinth", bottomPos, new Vector3(0.55f, 0.55f, 0.55f), palette.WhiteStone);
+            CreateDecorCylinder(lamp, "Pole", bottomPos + new Vector3(0f, 2.65f, 0f), 0.11f, 4.4f, palette.Wood);
+            CreateDecorBox(lamp, "CrossArm", bottomPos + new Vector3(0f, 4.65f, 0f), new Vector3(0.95f, 0.14f, 0.14f), palette.Wood);
+            CreateDecorBox(lamp, "Lantern", bottomPos + new Vector3(0f, 4.95f, 0f), new Vector3(0.46f, 0.58f, 0.46f), palette.Gold);
+            CreateDecorBox(lamp, "LanternCap", bottomPos + new Vector3(0f, 5.32f, 0f), new Vector3(0.68f, 0.16f, 0.68f), palette.Roof);
         }
 
         // ==================== v3.0 可入内宏伟建筑大厅 & 青风轻功柱 ====================
@@ -728,24 +854,54 @@ namespace YanyunSJTU.Editor
             // 室内温润实木地板
             CreateDecorBox(parent, $"{prefix}_WoodFloor", bottomCenter + new Vector3(0f, 0.05f, 0f), new Vector3(size.x - wallThick * 2f, 0.08f, size.z - wallThick * 2f), palette.WoodFloor);
 
-            // 门口气派红漆门柱与迎宾灯笼
-            CreateDecorCylinder(parent, $"{prefix}_DoorColL", new Vector3(bottomCenter.x - doorW * 0.5f - 0.4f, bottomCenter.y + doorH * 0.5f, frontZ - 1.2f), 0.42f, doorH, palette.Crimson);
-            CreateDecorCylinder(parent, $"{prefix}_DoorColR", new Vector3(bottomCenter.x + doorW * 0.5f + 0.4f, bottomCenter.y + doorH * 0.5f, frontZ - 1.2f), 0.42f, doorH, palette.Crimson);
-            CreateDecorBox(parent, $"{prefix}_DoorCanopy", new Vector3(bottomCenter.x, bottomCenter.y + doorH + 0.35f, frontZ - 1.4f), new Vector3(doorW + 3.2f, 0.6f, 3.0f), palette.Roof);
+            // 门口气派红漆门柱（配白石柱础、鎏金柱头、重檐门楼与迎宾金匾）
+            CreateDecorBoxFromBottom(parent, $"{prefix}_DoorBaseL", new Vector3(bottomCenter.x - doorW * 0.5f - 0.4f, bottomCenter.y, frontZ - 1.2f), new Vector3(1.1f, 0.55f, 1.1f), palette.WhiteStone);
+            CreateDecorBoxFromBottom(parent, $"{prefix}_DoorBaseR", new Vector3(bottomCenter.x + doorW * 0.5f + 0.4f, bottomCenter.y, frontZ - 1.2f), new Vector3(1.1f, 0.55f, 1.1f), palette.WhiteStone);
+            CreateDecorCylinder(parent, $"{prefix}_DoorColL", new Vector3(bottomCenter.x - doorW * 0.5f - 0.4f, bottomCenter.y + doorH * 0.5f, frontZ - 1.2f), 0.44f, doorH, palette.Crimson);
+            CreateDecorCylinder(parent, $"{prefix}_DoorColR", new Vector3(bottomCenter.x + doorW * 0.5f + 0.4f, bottomCenter.y + doorH * 0.5f, frontZ - 1.2f), 0.44f, doorH, palette.Crimson);
+            CreateDecorBoxFromBottom(parent, $"{prefix}_DoorCapL", new Vector3(bottomCenter.x - doorW * 0.5f - 0.4f, bottomCenter.y + doorH - 0.25f, frontZ - 1.2f), new Vector3(1.15f, 0.35f, 1.15f), palette.Gold);
+            CreateDecorBoxFromBottom(parent, $"{prefix}_DoorCapR", new Vector3(bottomCenter.x + doorW * 0.5f + 0.4f, bottomCenter.y + doorH - 0.25f, frontZ - 1.2f), new Vector3(1.15f, 0.35f, 1.15f), palette.Gold);
+            CreateDecorBox(parent, $"{prefix}_DoorCanopy", new Vector3(bottomCenter.x, bottomCenter.y + doorH + 0.35f, frontZ - 1.4f), new Vector3(doorW + 3.6f, 0.65f, 3.3f), palette.Roof);
+            CreateDecorBox(parent, $"{prefix}_DoorPlaque", new Vector3(bottomCenter.x, bottomCenter.y + doorH - 0.55f, frontZ - 1.55f), new Vector3(Mathf.Min(doorW * 0.62f, 5.5f), 0.95f, 0.28f), palette.Gold);
+
+            // 外墙立体花岗岩勒脚 + 竖向壁柱 + 顶部檐口（让可入内建筑外部同样高精）
+            CreateDecorBoxFromBottom(parent, $"{prefix}_OuterPlinthW", bottomCenter + new Vector3(-halfW - 0.15f, 0f, 0f), new Vector3(0.4f, 1.1f, size.z + 0.6f), palette.WhiteStone);
+            CreateDecorBoxFromBottom(parent, $"{prefix}_OuterPlinthE", bottomCenter + new Vector3(halfW + 0.15f, 0f, 0f), new Vector3(0.4f, 1.1f, size.z + 0.6f), palette.WhiteStone);
+            CreateDecorBox(parent, $"{prefix}_OuterCornice", bottomCenter + new Vector3(0f, size.y - 0.15f, 0f), new Vector3(size.x + 1.8f, 0.48f, size.z + 1.8f), palette.WhiteStone);
+            int extPils = Mathf.Clamp(Mathf.RoundToInt(size.x / 7f), 3, 8);
+            for (int i = 0; i < extPils; i++)
+            {
+                float t = (float)i / (extPils - 1);
+                float px = bottomCenter.x + Mathf.Lerp(-halfW + 0.5f, halfW - 0.5f, t);
+                CreateDecorBoxFromBottom(parent, $"{prefix}_ExtPilN_{i}", new Vector3(px, bottomCenter.y, bottomCenter.z + halfD + 0.15f), new Vector3(0.72f, size.y, 0.42f), palette.WhiteStone);
+                if (Mathf.Abs(px - bottomCenter.x) > doorW * 0.5f + 0.8f)
+                {
+                    CreateDecorBoxFromBottom(parent, $"{prefix}_ExtPilS_{i}", new Vector3(px, bottomCenter.y, frontZ - wallThick * 0.5f - 0.15f), new Vector3(0.72f, size.y, 0.42f), palette.WhiteStone);
+                }
+            }
         }
 
         private static void BuildEnterableBaoLibrary(Transform parent, Vector3 bottomCenter, Vector3 size, int groundLayer, int roofLayer, BlockoutPalette palette)
         {
             BuildHollowRoomShell(parent, "BaoLib_Hall", bottomCenter, size, 1.1f, 9.0f, 7.2f, groundLayer, roofLayer, palette.WhiteStone, palette);
 
-            // 室内两侧高耸 9m 古籍书架墙 + 中央藏书台 + 阅览桌 + 暖色点光源
+            // 室内两侧高耸 9m 古籍书架墙 + 精致多部件阅览书桌（四腿+雕花桌面+古籍+烛台）+ 暖色点光源
             float halfW = size.x * 0.5f - 2.2f;
             for (int side = -1; side <= 1; side += 2)
             {
                 CreateBoxFromBottom(parent, side < 0 ? "BaoLib_ShelfW" : "BaoLib_ShelfE",
                     bottomCenter + new Vector3(side * halfW, 0.08f, 0.5f), new Vector3(1.6f, 9.0f, size.z - 5.5f), groundLayer, palette.Bookshelf);
-                // 中间对称阅览书桌
-                CreateBoxFromBottom(parent, $"BaoLib_Desk_{side}", bottomCenter + new Vector3(side * 6.5f, 0.08f, -1.5f), new Vector3(4.2f, 0.95f, 1.8f), groundLayer, palette.Wood);
+                CreateDecorBoxFromBottom(parent, $"BaoLib_ShelfCrown_{side}",
+                    bottomCenter + new Vector3(side * halfW, 9.08f, 0.5f), new Vector3(1.95f, 0.35f, size.z - 5.1f), palette.Wood);
+                // 精致多部件阅览长桌（桌面 + 四条桌腿 + 摊开书卷 + 青铜烛台）
+                Vector3 deskBase = bottomCenter + new Vector3(side * 6.5f, 0.08f, -1.5f);
+                CreateBoxFromBottom(parent, $"BaoLib_DeskTop_{side}", deskBase + new Vector3(0f, 0.80f, 0f), new Vector3(4.4f, 0.16f, 1.9f), groundLayer, palette.Wood);
+                CreateDecorBoxFromBottom(parent, $"BaoLib_DeskLegFL_{side}", deskBase + new Vector3(-1.85f, 0f, -0.72f), new Vector3(0.22f, 0.80f, 0.22f), palette.Wood);
+                CreateDecorBoxFromBottom(parent, $"BaoLib_DeskLegFR_{side}", deskBase + new Vector3(1.85f, 0f, -0.72f), new Vector3(0.22f, 0.80f, 0.22f), palette.Wood);
+                CreateDecorBoxFromBottom(parent, $"BaoLib_DeskLegBL_{side}", deskBase + new Vector3(-1.85f, 0f, 0.72f), new Vector3(0.22f, 0.80f, 0.22f), palette.Wood);
+                CreateDecorBoxFromBottom(parent, $"BaoLib_DeskLegBR_{side}", deskBase + new Vector3(1.85f, 0f, 0.72f), new Vector3(0.22f, 0.80f, 0.22f), palette.Wood);
+                CreateDecorBoxFromBottom(parent, $"BaoLib_DeskBook_{side}", deskBase + new Vector3(-0.7f, 0.96f, 0f), new Vector3(0.75f, 0.10f, 0.55f), palette.WhiteStone);
+                CreateDecorCylinder(parent, $"BaoLib_DeskCandle_{side}", deskBase + new Vector3(1.2f, 1.18f, 0f), 0.11f, 0.44f, palette.Gold);
             }
             // 北侧高耸古籍密墙 + 中央藏珍石台
             CreateBoxFromBottom(parent, "BaoLib_ShelfN", bottomCenter + new Vector3(0f, 0.08f, size.z * 0.5f - 2.2f), new Vector3(size.x - 6f, 9.5f, 1.6f), groundLayer, palette.Bookshelf);
@@ -920,14 +1076,22 @@ namespace YanyunSJTU.Editor
         private static void BuildLibraryFacade(Transform parent, string name, Vector3 bottomCenter, float width, float height, float depth, int columnCount, BlockoutPalette palette)
         {
             Transform facade = CreateGroup(parent, name, bottomCenter);
-            float midY = bottomCenter.y + height * 0.5f;
-            CreateDecorBox(facade, "Glass_S", new Vector3(bottomCenter.x, midY, bottomCenter.z - depth * 0.5f - 0.06f), new Vector3(width - 2.6f, height * 0.62f, 0.12f), palette.Glass);
-            CreateDecorBox(facade, "Glass_N", new Vector3(bottomCenter.x, midY, bottomCenter.z + depth * 0.5f + 0.06f), new Vector3(width - 2.6f, height * 0.62f, 0.12f), palette.Glass);
-            float halfW = width * 0.5f - 1.6f;
+            float midY = bottomCenter.y + height * 0.52f;
+            // 四面 2K 高清窗幕 + 层间白石腰线 + 檐口压顶
+            CreateDecorBox(facade, "Glass_S", new Vector3(bottomCenter.x, midY, bottomCenter.z - depth * 0.5f - 0.08f), new Vector3(width - 2.4f, height * 0.68f, 0.14f), palette.Glass);
+            CreateDecorBox(facade, "Glass_N", new Vector3(bottomCenter.x, midY, bottomCenter.z + depth * 0.5f + 0.08f), new Vector3(width - 2.4f, height * 0.68f, 0.14f), palette.Glass);
+            CreateDecorBox(facade, "Glass_W", new Vector3(bottomCenter.x - width * 0.5f - 0.08f, midY, bottomCenter.z), new Vector3(0.14f, height * 0.68f, depth - 2.4f), palette.Glass);
+            CreateDecorBox(facade, "Glass_E", new Vector3(bottomCenter.x + width * 0.5f + 0.08f, midY, bottomCenter.z), new Vector3(0.14f, height * 0.68f, depth - 2.4f), palette.Glass);
+            CreateDecorBox(facade, "Belt_Top", new Vector3(bottomCenter.x, bottomCenter.y + height - 0.25f, bottomCenter.z), new Vector3(width + 1.1f, 0.42f, depth + 1.1f), palette.WhiteStone);
+            CreateDecorBox(facade, "Belt_Bot", new Vector3(bottomCenter.x, bottomCenter.y + 0.22f, bottomCenter.z), new Vector3(width + 0.8f, 0.36f, depth + 0.8f), palette.WhiteStone);
+
+            float halfW = width * 0.5f - 1.2f;
             for (int i = 0; i < columnCount; i++)
             {
                 float t = columnCount > 1 ? (float)i / (columnCount - 1) : 0.5f;
-                CreateDecorBoxFromBottom(facade, $"Col_S_{i}", new Vector3(bottomCenter.x + Mathf.Lerp(-halfW, halfW, t), bottomCenter.y, bottomCenter.z - depth * 0.5f - 0.18f), new Vector3(0.75f, height, 0.45f), palette.WhiteStone);
+                float px = bottomCenter.x + Mathf.Lerp(-halfW, halfW, t);
+                CreateDecorBoxFromBottom(facade, $"Col_S_{i}", new Vector3(px, bottomCenter.y, bottomCenter.z - depth * 0.5f - 0.22f), new Vector3(0.82f, height, 0.52f), palette.WhiteStone);
+                CreateDecorBoxFromBottom(facade, $"Col_N_{i}", new Vector3(px, bottomCenter.y, bottomCenter.z + depth * 0.5f + 0.22f), new Vector3(0.82f, height, 0.52f), palette.WhiteStone);
             }
         }
 
@@ -1137,10 +1301,10 @@ namespace YanyunSJTU.Editor
             return m;
         }
 
-        private static void SpawnNatureProp(Transform parent, string name, string fbxPath, Vector3 bottomPos, float scale, float yawDeg)
+        private static bool SpawnNatureProp(Transform parent, string name, string fbxPath, Vector3 bottomPos, float scale, float yawDeg)
         {
             GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(fbxPath);
-            if (prefab == null) return;
+            if (prefab == null) return false;
             GameObject inst = Object.Instantiate(prefab, parent, false);
             inst.name = name;
             inst.transform.position = bottomPos;
@@ -1208,6 +1372,7 @@ namespace YanyunSJTU.Editor
                     r.sharedMaterials = arr;
                 }
             }
+            return true;
         }
 
         private static Material GetOrCreateNatureUrpMat(string matName, string diffPath, string normPath, Color tint, float smoothness)
@@ -1556,7 +1721,7 @@ namespace YanyunSJTU.Editor
                 RedBrick = LoadTriplanarMat("Mat_Blockout_RedBrick", Color.white, "Tex_SJTU_RedBrick", gridTex, 0.30f, 0.22f, 1.25f, 0.08f),
                 WhiteStone = LoadTriplanarMat("Mat_Blockout_WhiteStone", new Color(0.98f, 0.97f, 0.94f, 1f), "Tex_White_Granite", null, 0.26f, 0.28f, 0.90f, 0.06f),
                 Gold = LoadPbrMat("Mat_Blockout_Gold", new Color(0.94f, 0.76f, 0.26f, 1f), null, null, false, Vector2.one, 0.82f, 0.5f),
-                Glass = LoadPbrMat("Mat_Blockout_Glass", Color.white, "Tex_Building_Windows", null, false, new Vector2(5f, 2f), 0.72f, 0.95f),
+                Glass = LoadTriplanarMat("Mat_Blockout_Glass", Color.white, "Tex_Building_Windows", null, 0.22f, 0.78f, 1.05f, 0.03f, wetSheen: 0.25f),
                 Foliage = LoadTriplanarMat("Mat_Blockout_Foliage", new Color(0.45f, 0.78f, 0.46f, 1f), "Tex_Campus_Grass", null, 0.55f, 0.15f, 0.85f, 0.12f),
                 Willow = LoadTriplanarMat("Mat_Blockout_Willow", new Color(0.62f, 0.92f, 0.52f, 1f), "Tex_Campus_Grass", null, 0.55f, 0.15f, 0.75f, 0.12f),
                 Water = LoadRealisticWaterMat("Mat_Blockout_Water"),
@@ -1564,7 +1729,7 @@ namespace YanyunSJTU.Editor
                 Interactable = LoadTriplanarMat("Mat_Blockout_Interactable", new Color(0.90f, 0.82f, 0.62f, 1f), "Tex_White_Granite", null, 0.45f, 0.35f, 0.85f, 0.05f),
                 Seal = LoadPbrMat("Mat_Blockout_Seal", new Color(0.92f, 0.18f, 0.18f, 0.44f), null, null, true, Vector2.one, 0.5f, 0.5f),
                 WoodFloor = LoadTriplanarMat("Mat_Interior_WoodFloor", Color.white, "Tex_Interior_WoodFloor", null, 0.38f, 0.38f, 1.05f, 0.06f),
-                Bookshelf = LoadPbrMat("Mat_Interior_Bookshelf", Color.white, "Tex_Bookshelf_Wall", null, false, new Vector2(4f, 2f), 0.25f, 1.05f),
+                Bookshelf = LoadTriplanarMat("Mat_Interior_Bookshelf", Color.white, "Tex_Bookshelf_Wall", null, 0.28f, 0.28f, 1.15f, 0.02f),
                 WindQi = LoadPbrMat("Mat_Wuxia_WindQi", new Color(0.32f, 0.94f, 0.86f, 0.34f), null, null, true, Vector2.one, 0.85f, 0.5f)
             };
         }

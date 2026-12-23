@@ -92,6 +92,19 @@ namespace YanyunSJTU.Runtime
 
         private void HandleCursorLock()
         {
+            if (GameMenuController.IsGameplayInputBlocked) return;
+
+            // 3D 实景打锚点模式 或 按住 Ctrl（《燕云》式呼出自由光标）：始终解锁显示鼠标，指哪打哪
+            if (GameMenuController.Is3DPinningActive || GameMenuController.IsFreeCursorModifierHeld)
+            {
+                if (Cursor.lockState != CursorLockMode.None)
+                {
+                    Cursor.lockState = CursorLockMode.None;
+                    Cursor.visible = true;
+                }
+                return;
+            }
+
             Keyboard kb = Keyboard.current;
             Mouse mouse = Mouse.current;
 
@@ -109,6 +122,7 @@ namespace YanyunSJTU.Runtime
 
         private void HandleOrbitInput()
         {
+            if (GameMenuController.IsGameplayInputBlocked) return;
             Mouse mouse = Mouse.current;
             if (mouse == null) return;
 

@@ -33,7 +33,90 @@ namespace YanyunSJTU.Runtime
         public string LastPopupMessage => lastPopupMessage;
         public float PopupTimer => popupTimer;
         public int InventoryCount => inventory.Count;
-        public bool TryGetActiveQuest(out QuestDefinition def) => questDefs.TryGetValue(activeMainQuestId, out def);
+        public bool TryGetActiveQuest(out QuestDefinition def)
+        {
+            if (HasDynamicQuestActive)
+            {
+                var cur = dynamicChain[dynamicStepIndex];
+                def = new QuestDefinition
+                {
+                    id = cur.PoiId,
+                    category = "Main",
+                    title = $"{dynamicChainTitle} ({dynamicStepIndex + 1}/{dynamicChain.Count})",
+                    objective = $"[{cur.ActTitle}] {cur.Objective}"
+                };
+                return true;
+            }
+            return questDefs.TryGetValue(activeMainQuestId, out def);
+        }
+
+        // Dynamic Agent-authored playable quest chain (wired directly into HUD, compass, 3D waypoint & [E] triggers!)
+        public class DynamicQuestStepRuntime
+        {
+            public string PoiId;
+            public string ActTitle;
+            public string StepTitle;
+            public string Objective;
+            public string Landmark;
+            public Vector3 WorldPos;
+            public string DialogueSpeaker;
+            public string DialogueLine;
+            public string LoreId;
+            public GameObject TriggerGo;
+        }
+
+        private string dynamicChainTitle = "";
+        private readonly List<DynamicQuestStepRuntime> dynamicChain = new List<DynamicQuestStepRuntime>();
+        private int dynamicStepIndex = -1;
+
+        public bool HasDynamicQuestActive => dynamicStepIndex >= 0 && dynamicStepIndex < dynamicChain.Count;
+
+        public bool TryGetDynamicTarget(out string displayName, out Vector3 worldPos)
+        {
+            if (HasDynamicQuestActive)
+            {
+                var st = dynamicChain[dynamicStepIndex];
+                displayName = $"{st.StepTitle} · {st.Landmark}";
+                worldPos = st.WorldPos;
+                return true;
+            }
+            displayName = string.Empty;
+            worldPos = Vector3.zero;
+            return false;
+        }
+
+        public void ActivateDynamicQuestChain(string chainTitle, List<DynamicQuestStepRuntime> steps)
+        {
+            foreach (var old in dynamicChain)
+            {
+                if (old.TriggerGo != null) Destroy(old.TriggerGo);
+            }
+            dynamicChain.Clear();
+            dynamicChainTitle = chainTitle ?? "《新章主线》";
+            if (steps == null || steps.Count == 0)
+            {
+                dynamicStepIndex = -1;
+                return;
+            }
+            dynamicChain.AddRange(steps);
+            dynamicStepIndex = 0;
+            UpdateDynamicStepTriggerVisibility();
+
+            var first = dynamicChain[0];
+            EventBus.Publish(new QuestUpdatedEvent { QuestId = first.PoiId, Title = dynamicChainTitle, Objective = first.Objective });
+            ShowMessage($"【已接管主线】{dynamicChainTitle}（共 {dynamicChain.Count} 步）· 首步：{first.Objective}");
+        }
+
+        private void UpdateDynamicStepTriggerVisibility()
+        {
+            for (int i = 0; i < dynamicChain.Count; i++)
+            {
+                if (dynamicChain[i].TriggerGo != null)
+                {
+                    dynamicChain[i].TriggerGo.SetActive(i == dynamicStepIndex);
+                }
+            }
+        }
 
         private readonly Dictionary<string, QuestDefinition> questDefs = new Dictionary<string, QuestDefinition>();
         private readonly HashSet<string> completedQuests = new HashSet<string>();
@@ -127,6 +210,39 @@ namespace YanyunSJTU.Runtime
 
         private void OnPoiInteracted(POIInteractedEvent evt)
         {
+            // 优先响应 Agent 动态注入的主线/残章可玩节点，按 [E] 自动一步步推进并切换罗盘指引！
+            if (HasDynamicQuestActive && evt.PoiId == dynamicChain[dynamicStepIndex].PoiId)
+            {
+                var cur = dynamicChain[dynamicStepIndex];
+                if (NarrativeDirector.Instance != null)
+                {
+                    if (!string.IsNullOrEmpty(cur.LoreId))
+                    {
+                        NarrativeDirector.Instance.OpenLoreScroll(cur.LoreId);
+                    }
+                    else if (!string.IsNullOrEmpty(cur.DialogueLine))
+                    {
+                        NarrativeDirector.Instance.ShowSubtitle(
+                            string.IsNullOrEmpty(cur.DialogueSpeaker) ? cur.StepTitle : cur.DialogueSpeaker,
+                            cur.DialogueLine, 5.2f);
+                    }
+                }
+                dynamicStepIndex++;
+                UpdateDynamicStepTriggerVisibility();
+                if (HasDynamicQuestActive)
+                {
+                    var next = dynamicChain[dynamicStepIndex];
+                    EventBus.Publish(new QuestUpdatedEvent { QuestId = next.PoiId, Title = dynamicChainTitle, Objective = next.Objective });
+                    ShowMessage($"完成「{cur.StepTitle}」！下一步 ({dynamicStepIndex + 1}/{dynamicChain.Count})：{next.Objective}");
+                }
+                else
+                {
+                    EventBus.Publish(new QuestUpdatedEvent { QuestId = "DynamicDone", Title = dynamicChainTitle, Objective = "全部章节已通关！" });
+                    ShowMessage($"🎉 恭喜通关 {dynamicChainTitle} 全部 {dynamicChain.Count} 步！");
+                }
+                return;
+            }
+
             if (evt.Type == POIType.Oddity)
             {
                 if (collectedOddities.Add(evt.PoiId))
