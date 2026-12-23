@@ -1,0 +1,44 @@
+{
+  "rules": [
+    {
+      "rule_id": "pcg:PCG_BUILDING_OVERLAP",
+      "domain": "pcg",
+      "error_code": "PCG_BUILDING_OVERLAP",
+      "context": "在思源湖畔附近新增『老校门残影』支线残章：包含2座可入内亭台（思源西亭、饮水书阁）、2名交大书生NPC对话、2处线索采集POI与2步递进任务链。",
+      "failure_pattern": "[PCG_BUILDING_OVERLAP] Building 'b2' overlaps 'b1' (needs >=2m clearance).",
+      "constraint": "Ensure at least 4.0m center-to-edge clearance between any two buildings so footprints never overlap (minimum 2m gap).",
+      "hits": 1,
+      "created_at": "2026-12-23T04:30:28.166908+00:00"
+    },
+    {
+      "rule_id": "pcg:PCG_LAKE_OVERLAP",
+      "domain": "pcg",
+      "error_code": "PCG_LAKE_OVERLAP",
+      "context": "在思源湖畔附近新增『老校门残影』支线残章：包含2座可入内亭台（思源西亭、饮水书阁）、2名交大书生NPC对话、2处线索采集POI与2步递进任务链。",
+      "failure_pattern": "[PCG_LAKE_OVERLAP] Building 'b2' at (-40.0,18.0) overlaps Siyuan Lake water.",
+      "constraint": "Siyuan Lake water occupies X in [-42, 2], Z in [-16, 18]. Place all buildings, NPCs, and POIs strictly outside this rectangle (e.g., X <= -52 or X >= 15 or Z <= -28 or Z >= 30).",
+      "hits": 1,
+      "created_at": "2026-12-23T04:30:34.882525+00:00"
+    },
+    {
+      "rule_id": "pcg:PCG_NPC_IN_WATER",
+      "domain": "pcg",
+      "error_code": "PCG_NPC_IN_WATER",
+      "context": "在思源湖畔附近新增『老校门残影』支线残章：包含2座可入内亭台（思源西亭、饮水书阁）、2名交大书生NPC对话、2处线索采集POI与2步递进任务链。",
+      "failure_pattern": "[PCG_NPC_IN_WATER] NPC 'n2' placed inside Siyuan Lake.",
+      "constraint": "Never place NPCs inside Siyuan Lake (X in [-42, 2], Z in [-16, 18]); keep NPCs on dry plazas or near building doorways.",
+      "hits": 1,
+      "created_at": "2026-12-23T04:30:34.882525+00:00"
+    },
+    {
+      "rule_id": "pcg:PCG_POI_IN_WATER",
+      "domain": "pcg",
+      "error_code": "PCG_POI_IN_WATER",
+      "context": "在思源湖畔附近新增『老校门残影』支线残章：包含2座可入内亭台（思源西亭、饮水书阁）、2名交大书生NPC对话、2处线索采集POI与2步递进任务链。",
+      "failure_pattern": "[PCG_POI_IN_WATER] POI 'p2' placed inside Siyuan Lake.",
+      "constraint": "Never place POIs inside Siyuan Lake (X in [-42, 2], Z in [-16, 18]); place them on walkways, courtyards, or inside buildings.",
+      "hits": 1,
+      "created_at": "2026-12-23T04:30:34.882525+00:00"
+    }
+  ]
+}

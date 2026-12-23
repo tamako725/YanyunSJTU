@@ -1,0 +1,523 @@
+{
+  "skills": [
+    {
+      "skill_id": "pcg:ch_exp_r1_lake_gate",
+      "domain": "pcg_chapter",
+      "name": "老校门残影",
+      "description": "在思源湖畔附近新增『老校门残影』支线残章：包含2座可入内亭台（思源西亭、饮水书阁）、2名交大书生NPC对话、2处线索采集POI与2步递进任务链。",
+      "tags": [
+        "ZoneB_SiyuanLake",
+        "bldgs:2"
+      ],
+      "payload": {
+        "chapterId": "ch_exp_r1_lake_gate",
+        "title": "老校门残影",
+        "zone": "ZoneB_SiyuanLake",
+        "buildings": [
+          {
+            "id": "b1",
+            "name": "思源西亭",
+            "x": -76.0,
+            "z": 0.0,
+            "width": 12.0,
+            "depth": 10.0,
+            "height": 6.0,
+            "enterable": true,
+            "style": "pavilion"
+          },
+          {
+            "id": "b2",
+            "name": "饮水书阁",
+            "x": -56.0,
+            "z": 0.0,
+            "width": 10.0,
+            "depth": 8.0,
+            "height": 7.0,
+            "enterable": true,
+            "style": "academy"
+          }
+        ],
+        "npcs": [
+          {
+            "id": "n1",
+            "name": "沈砚秋",
+            "x": -72.0,
+            "z": 7.0,
+            "dialogue": "亭中旧墨未干，或能映出校门当年模样。"
+          },
+          {
+            "id": "n2",
+            "name": "顾闻笙",
+            "x": -53.0,
+            "z": 6.0,
+            "dialogue": "书阁残页记着一声钟响，正是旧门影现之时。"
+          }
+        ],
+        "pois": [
+          {
+            "id": "p1",
+            "name": "亭柱墨痕",
+            "poiType": "Collectible",
+            "x": -75.0,
+            "z": 2.0,
+            "note": "收集亭柱上的褪色题字，辨出老校门的方位。"
+          },
+          {
+            "id": "p2",
+            "name": "旧门残页",
+            "poiType": "Collectible",
+            "x": -56.0,
+            "z": 1.0,
+            "note": "在书阁中拾取残页，拼出残影显现的时辰。"
+          }
+        ],
+        "questNodes": [
+          {
+            "id": "q1",
+            "title": "寻亭柱旧墨",
+            "targetPoiId": "p1",
+            "prerequisites": []
+          },
+          {
+            "id": "q2",
+            "title": "拼读旧门残页",
+            "targetPoiId": "p2",
+            "prerequisites": [
+              "q1"
+            ]
+          }
+        ]
+      },
+      "verified_score": 0.85,
+      "usage_count": 0
+    },
+    {
+      "skill_id": "pcg:ch_exp_r2_nanyang_echo",
+      "domain": "pcg_chapter",
+      "name": "南洋钟声",
+      "description": "在思源湖正南至南洋广场一带新增『南洋钟声』残章：包含2座可入内建筑（钟楼小院、碑林斋）、2名NPC、3处探索POI与3步有前置依赖的任务链。",
+      "tags": [
+        "ZoneA_NanyangPlaza",
+        "bldgs:2"
+      ],
+      "payload": {
+        "chapterId": "ch_exp_r2_nanyang_echo",
+        "title": "南洋钟声",
+        "zone": "ZoneA_NanyangPlaza",
+        "buildings": [
+          {
+            "id": "b1",
+            "name": "钟楼小院",
+            "x": -72.0,
+            "z": 38.0,
+            "width": 14.0,
+            "depth": 12.0,
+            "height": 9.0,
+            "enterable": true,
+            "style": "pavilion"
+          },
+          {
+            "id": "b2",
+            "name": "碑林斋",
+            "x": -45.0,
+            "z": 38.0,
+            "width": 12.0,
+            "depth": 10.0,
+            "height": 7.0,
+            "enterable": true,
+            "style": "academy"
+          }
+        ],
+        "npcs": [
+          {
+            "id": "n1",
+            "name": "陆听钟",
+            "x": -72.0,
+            "z": 30.0,
+            "dialogue": "钟楼无钟，夜深时却有回声自院中传来。"
+          },
+          {
+            "id": "n2",
+            "name": "许碑铭",
+            "x": -45.0,
+            "z": 31.0,
+            "dialogue": "碑上缺了几笔，恰与那声钟响的节拍相合。"
+          }
+        ],
+        "pois": [
+          {
+            "id": "p1",
+            "name": "断弦铜铃",
+            "poiType": "Collectible",
+            "x": -72.0,
+            "z": 39.0,
+            "note": "拾起钟楼小院中的断弦铜铃，辨出旧钟的起音。"
+          },
+          {
+            "id": "p2",
+            "name": "缺字石碑",
+            "poiType": "Interactable",
+            "x": -45.0,
+            "z": 38.0,
+            "note": "依铜铃声韵推敲碑文，寻得残章所记的钟序。"
+          },
+          {
+            "id": "p3",
+            "name": "南洋回声印",
+            "poiType": "Seal",
+            "x": -45.0,
+            "z": 41.0,
+            "note": "按钟序触发石碑暗印，收取南洋钟声残章。"
+          }
+        ],
+        "questNodes": [
+          {
+            "id": "q1",
+            "title": "寻回断弦铜铃",
+            "targetPoiId": "p1",
+            "prerequisites": []
+          },
+          {
+            "id": "q2",
+            "title": "依声辨读缺字碑",
+            "targetPoiId": "p2",
+            "prerequisites": [
+              "q1"
+            ]
+          },
+          {
+            "id": "q3",
+            "title": "开启南洋回声印",
+            "targetPoiId": "p3",
+            "prerequisites": [
+              "q2"
+            ]
+          }
+        ]
+      },
+      "verified_score": 1.0,
+      "usage_count": 0
+    },
+    {
+      "skill_id": "pcg:ch_exp_r3_library_secret",
+      "domain": "pcg_chapter",
+      "name": "藏书密卷",
+      "description": "在主馆与包图北侧新增『藏书密卷』支线：包含2座可入内楼阁（古籍分阁、静思堂）、2名守阁NPC、3处残卷线索POI与严格无环的3步任务链。",
+      "tags": [
+        "ZoneC_MainLibrary",
+        "bldgs:2"
+      ],
+      "payload": {
+        "chapterId": "ch_exp_r3_library_secret",
+        "title": "藏书密卷",
+        "zone": "ZoneC_MainLibrary",
+        "buildings": [
+          {
+            "id": "b1",
+            "name": "古籍分阁",
+            "x": -68.0,
+            "z": 42.0,
+            "width": 14.0,
+            "depth": 12.0,
+            "height": 8.0,
+            "enterable": true,
+            "style": "academy"
+          },
+          {
+            "id": "b2",
+            "name": "静思堂",
+            "x": -68.0,
+            "z": 66.0,
+            "width": 12.0,
+            "depth": 10.0,
+            "height": 7.0,
+            "enterable": true,
+            "style": "pavilion"
+          }
+        ],
+        "npcs": [
+          {
+            "id": "n1",
+            "name": "沈守卷",
+            "x": -68.0,
+            "z": 34.0,
+            "dialogue": "阁中旧卷缺了三页，若能寻回，便知密文所指。"
+          },
+          {
+            "id": "n2",
+            "name": "顾静玄",
+            "x": -68.0,
+            "z": 59.0,
+            "dialogue": "静思堂风过书架，常会揭出被尘封的字句。"
+          }
+        ],
+        "pois": [
+          {
+            "id": "p1",
+            "name": "古籍残卷一",
+            "poiType": "Collectible",
+            "x": -64.0,
+            "z": 42.0,
+            "note": "从古籍分阁旧架间拾得残卷，纸背留有半枚剑印。"
+          },
+          {
+            "id": "p2",
+            "name": "批注残卷二",
+            "poiType": "Interactable",
+            "x": -68.0,
+            "z": 66.0,
+            "note": "静思堂案上批注暗藏线索，指向残卷所缺的印诀。"
+          },
+          {
+            "id": "p3",
+            "name": "藏书密卷印",
+            "poiType": "Seal",
+            "x": -72.0,
+            "z": 66.0,
+            "note": "依两页残卷的印诀开启书匣，取出最后一页密卷。"
+          }
+        ],
+        "questNodes": [
+          {
+            "id": "q1",
+            "title": "寻得古籍残卷",
+            "targetPoiId": "p1",
+            "prerequisites": []
+          },
+          {
+            "id": "q2",
+            "title": "辨读静思批注",
+            "targetPoiId": "p2",
+            "prerequisites": [
+              "q1"
+            ]
+          },
+          {
+            "id": "q3",
+            "title": "开启藏书密卷印",
+            "targetPoiId": "p3",
+            "prerequisites": [
+              "q2"
+            ]
+          }
+        ]
+      },
+      "verified_score": 1.0,
+      "usage_count": 0
+    },
+    {
+      "skill_id": "pcg:ch_exp_r4_east_courtyard",
+      "domain": "pcg_chapter",
+      "name": "墨竹残章",
+      "description": "在东上中下院东侧林荫道旁新增『墨竹书院』残章：包含2座可入内院落（墨竹轩、听雨楼）、2名教习NPC、3处交互POI与3步任务链。",
+      "tags": [
+        "ZoneB_SiyuanLake",
+        "bldgs:2"
+      ],
+      "payload": {
+        "chapterId": "ch_exp_r4_east_courtyard",
+        "title": "墨竹残章",
+        "zone": "ZoneB_SiyuanLake",
+        "buildings": [
+          {
+            "id": "b1",
+            "name": "墨竹轩",
+            "x": 24.0,
+            "z": 39.0,
+            "width": 14.0,
+            "depth": 12.0,
+            "height": 7.0,
+            "enterable": true,
+            "style": "academy"
+          },
+          {
+            "id": "b2",
+            "name": "听雨楼",
+            "x": 55.0,
+            "z": 39.0,
+            "width": 14.0,
+            "depth": 12.0,
+            "height": 9.0,
+            "enterable": true,
+            "style": "pavilion"
+          }
+        ],
+        "npcs": [
+          {
+            "id": "n1",
+            "name": "沈墨笙",
+            "x": 24.0,
+            "z": 30.0,
+            "dialogue": "竹影藏锋，残字里自有来路。"
+          },
+          {
+            "id": "n2",
+            "name": "顾听澜",
+            "x": 55.0,
+            "z": 30.0,
+            "dialogue": "雨声未歇时，且听楼中旧音。"
+          }
+        ],
+        "pois": [
+          {
+            "id": "p1",
+            "name": "墨竹残页",
+            "poiType": "Interactable",
+            "x": 24.0,
+            "z": 39.0,
+            "note": "在墨竹轩案头翻检残页，辨出竹纹间的剑诀暗记。"
+          },
+          {
+            "id": "p2",
+            "name": "听雨旧谱",
+            "poiType": "Interactable",
+            "x": 55.0,
+            "z": 39.0,
+            "note": "于听雨楼中依残页暗记校读旧谱，寻得开启印记的节拍。"
+          },
+          {
+            "id": "p3",
+            "name": "墨竹院印",
+            "poiType": "Seal",
+            "x": 55.0,
+            "z": 42.0,
+            "note": "按旧谱节拍触发楼中院印，收取墨竹书院残章。"
+          }
+        ],
+        "questNodes": [
+          {
+            "id": "q1",
+            "title": "寻出墨竹残页",
+            "targetPoiId": "p1",
+            "prerequisites": []
+          },
+          {
+            "id": "q2",
+            "title": "校读听雨旧谱",
+            "targetPoiId": "p2",
+            "prerequisites": [
+              "q1"
+            ]
+          },
+          {
+            "id": "q3",
+            "title": "开启墨竹院印",
+            "targetPoiId": "p3",
+            "prerequisites": [
+              "q2"
+            ]
+          }
+        ]
+      },
+      "verified_score": 1.0,
+      "usage_count": 0
+    },
+    {
+      "skill_id": "pcg:ch_exp_r5_west_stadium",
+      "domain": "pcg_chapter",
+      "name": "演武校场残章",
+      "description": "在光明体育场西侧空地新增『演武校场』奇遇残章：包含2座可入内武馆建筑（演武厅、兵器库）、2名武师NPC、3处试炼POI与3步任务链。",
+      "tags": [
+        "ZoneB_SiyuanLake",
+        "bldgs:2"
+      ],
+      "payload": {
+        "chapterId": "ch_exp_r5_west_stadium",
+        "title": "演武校场残章",
+        "zone": "ZoneB_SiyuanLake",
+        "buildings": [
+          {
+            "id": "b1",
+            "name": "演武厅",
+            "x": -79.0,
+            "z": 36.0,
+            "width": 16.0,
+            "depth": 14.0,
+            "height": 8.0,
+            "enterable": true,
+            "style": "wuxia_hall"
+          },
+          {
+            "id": "b2",
+            "name": "兵器库",
+            "x": -51.0,
+            "z": 36.0,
+            "width": 12.0,
+            "depth": 10.0,
+            "height": 6.0,
+            "enterable": true,
+            "style": "armory"
+          }
+        ],
+        "npcs": [
+          {
+            "id": "n1",
+            "name": "沈砺锋",
+            "x": -79.0,
+            "z": 27.0,
+            "dialogue": "拳架不稳，先听风过木桩，再出手。"
+          },
+          {
+            "id": "n2",
+            "name": "顾藏锋",
+            "x": -51.0,
+            "z": 29.0,
+            "dialogue": "兵刃有灵，取剑前先辨它的旧痕。"
+          }
+        ],
+        "pois": [
+          {
+            "id": "p1",
+            "name": "听风木桩",
+            "poiType": "Interactable",
+            "x": -79.0,
+            "z": 36.0,
+            "note": "循木桩震颤的节律完成第一式试炼。"
+          },
+          {
+            "id": "p2",
+            "name": "磨损练剑",
+            "poiType": "Collectible",
+            "x": -51.0,
+            "z": 36.0,
+            "note": "取下兵器库中的旧练剑，辨认剑脊刻痕。"
+          },
+          {
+            "id": "p3",
+            "name": "演武残章印",
+            "poiType": "Seal",
+            "x": -65.0,
+            "z": 43.0,
+            "note": "以木桩节律与剑痕为引，开启校场残章印。"
+          }
+        ],
+        "questNodes": [
+          {
+            "id": "q1",
+            "title": "听风试桩",
+            "targetPoiId": "p1",
+            "prerequisites": []
+          },
+          {
+            "id": "q2",
+            "title": "辨认旧剑刻痕",
+            "targetPoiId": "p2",
+            "prerequisites": [
+              "q1"
+            ]
+          },
+          {
+            "id": "q3",
+            "title": "开启演武残章印",
+            "targetPoiId": "p3",
+            "prerequisites": [
+              "q2"
+            ]
+          }
+        ]
+      },
+      "verified_score": 1.0,
+      "usage_count": 0
+    }
+  ]
+}

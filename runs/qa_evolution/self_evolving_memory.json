@@ -1,0 +1,54 @@
+{
+  "rules": [
+    {
+      "rule_id": "qa:FAULT_ROOFTOP_AIRWALL",
+      "domain": "qa",
+      "error_code": "FAULT_ROOFTOP_AIRWALL",
+      "context": "Probe action=rooftop_boundary_probe at (18.0,34.0)",
+      "failure_pattern": "[FAULT_ROOFTOP_AIRWALL] Unexpected active BoxCollider airwall obstructing Main Library rooftop access.",
+      "constraint": "Avoid triggering FAULT_ROOFTOP_AIRWALL: [FAULT_ROOFTOP_AIRWALL] Unexpected active BoxCollider airwall obstructing Main Library rooftop access.",
+      "hits": 5,
+      "created_at": "2026-12-23T04:35:28.026616+00:00"
+    },
+    {
+      "rule_id": "qa:FAULT_EARLY_PICKUP_DEADLOCK",
+      "domain": "qa",
+      "error_code": "FAULT_EARLY_PICKUP_DEADLOCK",
+      "context": "Probe action=out_of_order_pickup_probe at (-14.0,-38.0)",
+      "failure_pattern": "[FAULT_EARLY_PICKUP_DEADLOCK] Quest collectible exposed without prerequisite stage gate causing quest deadlock.",
+      "constraint": "Avoid triggering FAULT_EARLY_PICKUP_DEADLOCK: [FAULT_EARLY_PICKUP_DEADLOCK] Quest collectible exposed without prerequisite stage gate causing quest deadlock.",
+      "hits": 5,
+      "created_at": "2026-12-23T04:35:28.029696+00:00"
+    },
+    {
+      "rule_id": "qa:FAULT_FLOATING_NPC",
+      "domain": "qa",
+      "error_code": "FAULT_FLOATING_NPC",
+      "context": "Probe action=npc_grounding_probe at (-28.0,12.0)",
+      "failure_pattern": "[FAULT_FLOATING_NPC] NPC floating 4.8m above Siyuan Lake plaza.",
+      "constraint": "Avoid triggering FAULT_FLOATING_NPC: [FAULT_FLOATING_NPC] NPC floating 4.8m above Siyuan Lake plaza.",
+      "hits": 5,
+      "created_at": "2026-12-23T04:35:28.031761+00:00"
+    },
+    {
+      "rule_id": "qa:FAULT_NAVMESH_GAP",
+      "domain": "qa",
+      "error_code": "FAULT_NAVMESH_GAP",
+      "context": "Probe action=navmesh_gap_probe at (0.0,-24.0)",
+      "failure_pattern": "[FAULT_NAVMESH_GAP] Unwalkable navigation pit/gap blocking main campus patrol path.",
+      "constraint": "Avoid triggering FAULT_NAVMESH_GAP: [FAULT_NAVMESH_GAP] Unwalkable navigation pit/gap blocking main campus patrol path.",
+      "hits": 5,
+      "created_at": "2026-12-23T04:35:28.034218+00:00"
+    },
+    {
+      "rule_id": "qa:FAULT_ILLEGAL_MESH_COLLIDER",
+      "domain": "qa",
+      "error_code": "FAULT_ILLEGAL_MESH_COLLIDER",
+      "context": "Probe action=collider_integrity_probe at (26.0,-12.0)",
+      "failure_pattern": "[FAULT_ILLEGAL_MESH_COLLIDER] Forbidden MeshCollider violating primitive-collider physics redline.",
+      "constraint": "Avoid triggering FAULT_ILLEGAL_MESH_COLLIDER: [FAULT_ILLEGAL_MESH_COLLIDER] Forbidden MeshCollider violating primitive-collider physics redline.",
+      "hits": 5,
+      "created_at": "2026-12-23T04:35:28.036255+00:00"
+    }
+  ]
+}

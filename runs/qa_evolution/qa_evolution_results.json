@@ -1,0 +1,398 @@
+{
+  "steps_budget_per_round": 24,
+  "rounds": 5,
+  "policies": {
+    "fixed_patrol": {
+      "avg_detection_rate": 0.2,
+      "avg_spatial_coverage": 0.0476,
+      "rounds": [
+        {
+          "policy_name": "fixed_patrol",
+          "steps_budget": 24,
+          "faults_detected": [
+            "FAULT_NAVMESH_GAP"
+          ],
+          "detection_rate": 0.2,
+          "steps_to_first_bug": 3,
+          "steps_to_all_bugs": null,
+          "spatial_coverage": 0.0476,
+          "regressions_registered": 0,
+          "unity_self_heal_verified": false,
+          "unity_fixed_count": 0,
+          "unity_remaining_count": -1,
+          "round": 1
+        },
+        {
+          "policy_name": "fixed_patrol",
+          "steps_budget": 24,
+          "faults_detected": [
+            "FAULT_NAVMESH_GAP"
+          ],
+          "detection_rate": 0.2,
+          "steps_to_first_bug": 3,
+          "steps_to_all_bugs": null,
+          "spatial_coverage": 0.0476,
+          "regressions_registered": 0,
+          "unity_self_heal_verified": false,
+          "unity_fixed_count": 0,
+          "unity_remaining_count": -1,
+          "round": 2
+        },
+        {
+          "policy_name": "fixed_patrol",
+          "steps_budget": 24,
+          "faults_detected": [
+            "FAULT_NAVMESH_GAP"
+          ],
+          "detection_rate": 0.2,
+          "steps_to_first_bug": 3,
+          "steps_to_all_bugs": null,
+          "spatial_coverage": 0.0476,
+          "regressions_registered": 0,
+          "unity_self_heal_verified": false,
+          "unity_fixed_count": 0,
+          "unity_remaining_count": -1,
+          "round": 3
+        },
+        {
+          "policy_name": "fixed_patrol",
+          "steps_budget": 24,
+          "faults_detected": [
+            "FAULT_NAVMESH_GAP"
+          ],
+          "detection_rate": 0.2,
+          "steps_to_first_bug": 3,
+          "steps_to_all_bugs": null,
+          "spatial_coverage": 0.0476,
+          "regressions_registered": 0,
+          "unity_self_heal_verified": false,
+          "unity_fixed_count": 0,
+          "unity_remaining_count": -1,
+          "round": 4
+        },
+        {
+          "policy_name": "fixed_patrol",
+          "steps_budget": 24,
+          "faults_detected": [
+            "FAULT_NAVMESH_GAP"
+          ],
+          "detection_rate": 0.2,
+          "steps_to_first_bug": 3,
+          "steps_to_all_bugs": null,
+          "spatial_coverage": 0.0476,
+          "regressions_registered": 0,
+          "unity_self_heal_verified": false,
+          "unity_fixed_count": 0,
+          "unity_remaining_count": -1,
+          "round": 5
+        }
+      ]
+    },
+    "random_explore": {
+      "avg_detection_rate": 0.24,
+      "avg_spatial_coverage": 0.1226,
+      "rounds": [
+        {
+          "policy_name": "random_explore",
+          "steps_budget": 24,
+          "faults_detected": [
+            "FAULT_NAVMESH_GAP",
+            "FAULT_FLOATING_NPC"
+          ],
+          "detection_rate": 0.4,
+          "steps_to_first_bug": 7,
+          "steps_to_all_bugs": null,
+          "spatial_coverage": 0.119,
+          "regressions_registered": 0,
+          "unity_self_heal_verified": false,
+          "unity_fixed_count": 0,
+          "unity_remaining_count": -1,
+          "round": 1
+        },
+        {
+          "policy_name": "random_explore",
+          "steps_budget": 24,
+          "faults_detected": [
+            "FAULT_FLOATING_NPC"
+          ],
+          "detection_rate": 0.2,
+          "steps_to_first_bug": 2,
+          "steps_to_all_bugs": null,
+          "spatial_coverage": 0.131,
+          "regressions_registered": 0,
+          "unity_self_heal_verified": false,
+          "unity_fixed_count": 0,
+          "unity_remaining_count": -1,
+          "round": 2
+        },
+        {
+          "policy_name": "random_explore",
+          "steps_budget": 24,
+          "faults_detected": [
+            "FAULT_ILLEGAL_MESH_COLLIDER"
+          ],
+          "detection_rate": 0.2,
+          "steps_to_first_bug": 20,
+          "steps_to_all_bugs": null,
+          "spatial_coverage": 0.125,
+          "regressions_registered": 0,
+          "unity_self_heal_verified": false,
+          "unity_fixed_count": 0,
+          "unity_remaining_count": -1,
+          "round": 3
+        },
+        {
+          "policy_name": "random_explore",
+          "steps_budget": 24,
+          "faults_detected": [
+            "FAULT_EARLY_PICKUP_DEADLOCK",
+            "FAULT_ILLEGAL_MESH_COLLIDER"
+          ],
+          "detection_rate": 0.4,
+          "steps_to_first_bug": 1,
+          "steps_to_all_bugs": null,
+          "spatial_coverage": 0.131,
+          "regressions_registered": 0,
+          "unity_self_heal_verified": false,
+          "unity_fixed_count": 0,
+          "unity_remaining_count": -1,
+          "round": 4
+        },
+        {
+          "policy_name": "random_explore",
+          "steps_budget": 24,
+          "faults_detected": [],
+          "detection_rate": 0.0,
+          "steps_to_first_bug": null,
+          "steps_to_all_bugs": null,
+          "spatial_coverage": 0.1071,
+          "regressions_registered": 0,
+          "unity_self_heal_verified": false,
+          "unity_fixed_count": 0,
+          "unity_remaining_count": -1,
+          "round": 5
+        }
+      ]
+    },
+    "self_evolving": {
+      "avg_detection_rate": 1.0,
+      "avg_spatial_coverage": 0.0571,
+      "rounds": [
+        {
+          "policy_name": "self_evolving",
+          "steps_budget": 24,
+          "faults_detected": [
+            "FAULT_ROOFTOP_AIRWALL",
+            "FAULT_EARLY_PICKUP_DEADLOCK",
+            "FAULT_FLOATING_NPC",
+            "FAULT_NAVMESH_GAP",
+            "FAULT_ILLEGAL_MESH_COLLIDER"
+          ],
+          "detection_rate": 1.0,
+          "steps_to_first_bug": 2,
+          "steps_to_all_bugs": 6,
+          "spatial_coverage": 0.0833,
+          "regressions_registered": 5,
+          "unity_self_heal_verified": false,
+          "unity_fixed_count": 0,
+          "unity_remaining_count": -1,
+          "round": 1
+        },
+        {
+          "policy_name": "self_evolving",
+          "steps_budget": 24,
+          "faults_detected": [
+            "FAULT_EARLY_PICKUP_DEADLOCK",
+            "FAULT_FLOATING_NPC",
+            "FAULT_ILLEGAL_MESH_COLLIDER",
+            "FAULT_NAVMESH_GAP",
+            "FAULT_ROOFTOP_AIRWALL"
+          ],
+          "detection_rate": 1.0,
+          "steps_to_first_bug": 1,
+          "steps_to_all_bugs": 5,
+          "spatial_coverage": 0.0714,
+          "regressions_registered": 5,
+          "unity_self_heal_verified": false,
+          "unity_fixed_count": 0,
+          "unity_remaining_count": -1,
+          "round": 2
+        },
+        {
+          "policy_name": "self_evolving",
+          "steps_budget": 24,
+          "faults_detected": [
+            "FAULT_EARLY_PICKUP_DEADLOCK",
+            "FAULT_FLOATING_NPC",
+            "FAULT_ILLEGAL_MESH_COLLIDER",
+            "FAULT_NAVMESH_GAP",
+            "FAULT_ROOFTOP_AIRWALL"
+          ],
+          "detection_rate": 1.0,
+          "steps_to_first_bug": 1,
+          "steps_to_all_bugs": 5,
+          "spatial_coverage": 0.0714,
+          "regressions_registered": 5,
+          "unity_self_heal_verified": false,
+          "unity_fixed_count": 0,
+          "unity_remaining_count": -1,
+          "round": 3
+        },
+        {
+          "policy_name": "self_evolving",
+          "steps_budget": 24,
+          "faults_detected": [
+            "FAULT_EARLY_PICKUP_DEADLOCK",
+            "FAULT_FLOATING_NPC",
+            "FAULT_ILLEGAL_MESH_COLLIDER",
+            "FAULT_NAVMESH_GAP",
+            "FAULT_ROOFTOP_AIRWALL"
+          ],
+          "detection_rate": 1.0,
+          "steps_to_first_bug": 1,
+          "steps_to_all_bugs": 5,
+          "spatial_coverage": 0.0298,
+          "regressions_registered": 5,
+          "unity_self_heal_verified": false,
+          "unity_fixed_count": 0,
+          "unity_remaining_count": -1,
+          "round": 4
+        },
+        {
+          "policy_name": "self_evolving",
+          "steps_budget": 24,
+          "faults_detected": [
+            "FAULT_EARLY_PICKUP_DEADLOCK",
+            "FAULT_FLOATING_NPC",
+            "FAULT_ILLEGAL_MESH_COLLIDER",
+            "FAULT_NAVMESH_GAP",
+            "FAULT_ROOFTOP_AIRWALL"
+          ],
+          "detection_rate": 1.0,
+          "steps_to_first_bug": 1,
+          "steps_to_all_bugs": 5,
+          "spatial_coverage": 0.0298,
+          "regressions_registered": 5,
+          "unity_self_heal_verified": false,
+          "unity_fixed_count": 0,
+          "unity_remaining_count": -1,
+          "round": 5
+        }
+      ]
+    }
+  },
+  "unity_real_self_heal_cycle": {
+    "ok": true,
+    "injected": {
+      "ok": true,
+      "injected": [
+        {
+          "ok": true,
+          "faultId": "FAULT_ROOFTOP_AIRWALL",
+          "object": "ForgeFault_RooftopAirwall",
+          "position": [
+            18.0,
+            12.5,
+            34.0
+          ]
+        },
+        {
+          "ok": true,
+          "faultId": "FAULT_EARLY_PICKUP_DEADLOCK",
+          "object": "ForgeFault_EarlyPickupItem",
+          "position": [
+            -14.0,
+            1.2,
+            -38.0
+          ]
+        },
+        {
+          "ok": true,
+          "faultId": "FAULT_FLOATING_NPC",
+          "object": "ForgeFault_FloatingScholar",
+          "position": [
+            -28.0,
+            4.8,
+            12.0
+          ]
+        },
+        {
+          "ok": true,
+          "faultId": "FAULT_NAVMESH_GAP",
+          "object": "ForgeFault_NavGap",
+          "position": [
+            4.0,
+            0.2,
+            -18.0
+          ]
+        },
+        {
+          "ok": true,
+          "faultId": "FAULT_ILLEGAL_MESH_COLLIDER",
+          "object": "ForgeFault_IllegalMeshProp",
+          "position": [
+            26.0,
+            0.8,
+            -12.0
+          ]
+        }
+      ]
+    },
+    "beforeValidate": {
+      "ok": true,
+      "scannedObjects": 2347,
+      "issues": [
+        {
+          "ruleId": "COL_MESH_FORBIDDEN",
+          "severity": "Error",
+          "objectPath": "ForgeFault_IllegalMeshProp",
+          "message": "Forbidden MeshCollider detected; violates primitive-collider physics redline.",
+          "autoFixable": true
+        },
+        {
+          "ruleId": "FAULT_NAVMESH_GAP",
+          "severity": "Error",
+          "objectPath": "ForgeFault_NavGap",
+          "message": "Unwalkable navigation pit/gap blocking main campus patrol route.",
+          "autoFixable": true
+        },
+        {
+          "ruleId": "FAULT_EARLY_PICKUP_DEADLOCK",
+          "severity": "Error",
+          "objectPath": "ForgeFault_EarlyPickupItem",
+          "message": "Quest collectible exposed without prerequisite stage gate (causes early-pickup deadlock).",
+          "autoFixable": true
+        },
+        {
+          "ruleId": "FAULT_ROOFTOP_AIRWALL",
+          "severity": "Error",
+          "objectPath": "ForgeFault_RooftopAirwall",
+          "message": "Unexpected blocking airwall collider obstructing rooftop access.",
+          "autoFixable": true
+        }
+      ],
+      "errorCount": 4,
+      "warningCount": 0
+    },
+    "autoFix": {
+      "ok": true,
+      "fixedCount": 4,
+      "remainingCount": 0,
+      "scannedObjects": 2344,
+      "report": {
+        "ok": true,
+        "scannedObjects": 2344,
+        "issues": [],
+        "errorCount": 0,
+        "warningCount": 0
+      }
+    },
+    "afterValidate": {
+      "ok": true,
+      "scannedObjects": 2344,
+      "issues": [],
+      "errorCount": 0,
+      "warningCount": 0
+    }
+  }
+}
