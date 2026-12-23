@@ -12,6 +12,7 @@ from fastapi.responses import FileResponse, HTMLResponse, Response
 from pydantic import BaseModel
 
 from yanyun_forge.agents.orchestrator import YanyunForgeOrchestrator
+from yanyun_forge.agents.inengine_planner import plan_inengine_actions
 
 
 app = FastAPI(title="YanyunForge Agent Hub", version="1.2.1")
@@ -45,6 +46,13 @@ class UnityToolRequest(BaseModel):
 
 class InjectFaultRequest(BaseModel):
     fault_id: str = "ALL"
+
+
+class InEnginePlanRequest(BaseModel):
+    mode: str = "prop"
+    instruction: str
+    anchors: list[dict[str, Any]] = []
+    player_pos: list[float] = [0.0, 0.0, 0.0]
 
 
 @app.get("/api/status")
@@ -216,6 +224,18 @@ def api_testfix_autofix():
 @app.post("/api/unity/call")
 def api_unity_call(req: UnityToolRequest):
     return hub.unity.call_tool(req.tool, payload=req.payload, save_scene=req.save_scene)
+
+
+@app.post("/api/agent/plan")
+def api_agent_plan(req: InEnginePlanRequest):
+    """Multi-domain AI planner called directly from the Unity In-Engine Agent Studio."""
+    return plan_inengine_actions(
+        llm=hub.llm,
+        mode=req.mode,
+        instruction=req.instruction,
+        anchors=req.anchors,
+        player_pos=req.player_pos,
+    )
 
 
 @app.post("/api/unity/fault-heal")
