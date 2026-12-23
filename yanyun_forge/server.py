@@ -1,23 +1,43 @@
-"""FastAPI Local Hub Server & Interactive Dashboard (:17891) for YanyunForge."""
+"""FastAPI Local Hub Server & Interactive Web Workbench (:17891) for YanyunForge."""
 
 from __future__ import annotations
 
 from dataclasses import asdict
-from fastapi import FastAPI
-from fastapi.responses import HTMLResponse
+from pathlib import Path
+from typing import Any, Optional
+
+from fastapi import FastAPI, HTTPException
+from fastapi.responses import FileResponse, HTMLResponse
 from pydantic import BaseModel
 
 from yanyun_forge.agents.orchestrator import YanyunForgeOrchestrator
 
 
-app = FastAPI(title="YanyunForge Agent Hub", version="1.0.0")
+app = FastAPI(title="YanyunForge Agent Hub", version="1.1.0")
 hub = YanyunForgeOrchestrator()
+
+WEB_DIR = Path(__file__).resolve().parent / "web"
+CHARTS_DIR = hub.cfg.runs_dir / "charts"
 
 
 class PcgRequest(BaseModel):
     prompt: str
     chapter_id: str = "ch_web_01"
     apply_to_unity: bool = False
+    save_scene: bool = False
+    use_memory: bool = True
+
+
+class QaRequest(BaseModel):
+    policy: str = "self_evolving"
+    steps_budget: int = 24
+    seed: int = 42
+
+
+class UnityToolRequest(BaseModel):
+    tool: str
+    payload: Optional[Any] = None
+    save_scene: bool = False
 
 
 @app.get("/api/status")
@@ -27,54 +47,97 @@ def api_status():
 
 @app.get("/api/memory")
 def api_memory():
-    return {"rules": [r.model_dump() for r in hub.memory.rules.values()]}
+    rules = sorted(hub.memory.rules.values(), key=lambda r: (-r.hits, r.rule_id))
+    return {"rules": [r.model_dump() for r in rules]}
+
+
+@app.post("/api/memory/reset")
+def api_memory_reset():
+    hub.memory.clear()
+    return {"ok": True, "memory_rules_count": len(hub.memory.rules)}
+
+
+@app.get("/api/policy")
+def api_policy():
+    return {
+        "total_steps": hub.policy.total_steps,
+        "grid_cols": hub.policy.grid_cols,
+        "grid_rows": hub.policy.grid_rows,
+        "spatial_coverage": round(hub.policy.spatial_coverage_ratio(), 4),
+        "arms": {
+            k: {
+                "pulls": v.pulls,
+                "total_reward": round(v.total_reward, 3),
+                "mean_reward": round(v.mean_reward, 3),
+            }
+            for k, v in hub.policy.arms.items()
+        },
+        "visit_grid": hub.policy.visit_grid,
+        "anomaly_grid": hub.policy.anomaly_grid,
+    }
+
+
+@app.post("/api/policy/reset")
+def api_policy_reset():
+    hub.policy.reset()
+    return {"ok": True, "total_steps": hub.policy.total_steps}
 
 
 @app.get("/api/skills")
 def api_skills():
-    return {"skills": [s.model_dump() for s in hub.skills.skills.values()]}
+    skills = sorted(hub.skills.skills.values(), key=lambda s: (-s.usage_count, s.name))
+    return {"skills": [s.model_dump() for s in skills]}
 
 
 @app.post("/api/pcg/generate")
 def api_pcg_generate(req: PcgRequest):
-    report = hub.generate_chapter(req.prompt, chapter_id=req.chapter_id, apply_to_unity=req.apply_to_unity)
+    report = hub.pcg_agent.generate_chapter(
+        user_request=req.prompt,
+        chapter_id=req.chapter_id,
+        use_memory=req.use_memory,
+        max_retries=3,
+        apply_to_unity=req.apply_to_unity,
+        save_scene=req.save_scene,
+    )
     return asdict(report)
 
 
 @app.post("/api/qa/run")
-def api_qa_run(steps_budget: int = 24):
-    report = hub.run_qa_self_evolving(steps_budget=steps_budget)
+def api_qa_run(req: QaRequest):
+    if req.policy not in {"fixed_patrol", "random_explore", "self_evolving"}:
+        raise HTTPException(status_code=400, detail=f"Unsupported policy: {req.policy}")
+    report = hub.qa_agent.run_episode(
+        policy_name=req.policy,
+        steps_budget=max(5, min(100, req.steps_budget)),
+        seed=req.seed,
+    )
     return asdict(report)
+
+
+@app.post("/api/unity/call")
+def api_unity_call(req: UnityToolRequest):
+    return hub.unity.call_tool(req.tool, payload=req.payload, save_scene=req.save_scene)
+
+
+@app.post("/api/unity/fault-heal")
+def api_unity_fault_heal():
+    return hub.qa_agent.verify_real_unity_self_heal()
+
+
+@app.get("/api/charts/{filename}")
+def api_chart(filename: str):
+    allowed = {"pcg_evolution_curve.png", "qa_policy_comparison.png"}
+    if filename not in allowed:
+        raise HTTPException(status_code=404, detail="Chart not found")
+    path = CHARTS_DIR / filename
+    if not path.exists():
+        raise HTTPException(status_code=404, detail="Chart file missing")
+    return FileResponse(path, media_type="image/png")
 
 
 @app.get("/", response_class=HTMLResponse)
 def dashboard():
-    st = hub.status_snapshot()
-    rules_html = "".join(
-        f"<li><b>[{r.error_code}]</b> (hits={r.hits}) {r.constraint}</li>"
-        for r in hub.memory.rules.values()
-    ) or "<li>No evolved rules yet.</li>"
-    skills_html = "".join(
-        f"<li><b>[{s.domain}] {s.name}</b> — score={s.verified_score}, uses={s.usage_count}</li>"
-        for s in hub.skills.skills.values()
-    ) or "<li>No skills registered yet.</li>"
-
-    return f"""<!doctype html>
-<html><head><meta charset='utf-8'><title>YanyunForge Agent Hub</title>
-<style>
-body{{font-family:Segoe UI,sans-serif;background:#0f141a;color:#e6edf3;padding:24px;max-width:960px;margin:auto;}}
-.card{{background:#18202a;border:1px solid #2b3644;border-radius:10px;padding:16px;margin-bottom:16px;}}
-h1{{color:#e8cf8e;}} .badge{{display:inline-block;padding:3px 8px;border-radius:6px;background:#263445;margin-right:8px;}}
-</style></head><body>
-<h1>YanyunForge Self-Evolving Client Tooling Hub</h1>
-<div class='card'>
-  <span class='badge'>Model: {st['model']}</span>
-  <span class='badge'>LLM Live: {st['llm_live']}</span>
-  <span class='badge'>Unity Bridge: {st['unity_bridge_live']}</span>
-  <span class='badge'>Memory Rules: {st['memory_rules_count']}</span>
-  <span class='badge'>Skills: {st['skill_templates_count']}</span>
-  <span class='badge'>QA Coverage: {st['qa_spatial_coverage']*100:.1f}%</span>
-</div>
-<div class='card'><h3>Layer 1: Evolved Constraint Memory</h3><ul>{rules_html}</ul></div>
-<div class='card'><h3>Layer 3: Verified Skill & Regression Library</h3><ul>{skills_html}</ul></div>
-</body></html>"""
+    index_path = WEB_DIR / "index.html"
+    if not index_path.exists():
+        return HTMLResponse("<h1>YanyunForge Web UI missing</h1>", status_code=500)
+    return HTMLResponse(index_path.read_text(encoding="utf-8"))
